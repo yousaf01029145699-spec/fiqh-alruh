@@ -102,8 +102,23 @@ function wSecBody(k){const d=WSECV[k];if(!d)return '';const sa=R.a,sb=R.b;let h=
 function wNav(){const items=[['day','محاسبة اليوم'],['farida','الفرائض'],['nafila','النوافل'],['dhikr','الأذكار'],['counter','عداد الذكر'],['quran','ورد القرآن'],['ilm','طلب العلم'],['tadrib','التدريب العلمي'],['reckon','محاسبة النفس'],['reports','التقارير'],['prog','البرنامج التربوي'],['teacher','الأستاذ'],['set','إعدادات الورد'],['log','سجل الإنجازات']];
  return '<h3>الأقسام</h3>'+items.map(x=>{const o=wOpen===x[0];return '<div class="card wacc"><button class="wacc-h" data-w="acc:'+x[0]+'" aria-expanded="'+o+'"><b>'+x[1]+'</b><span>'+(o?'▴':'▾')+'</span></button>'+(o?'<div class="wacc-b">'+wSecBody(x[0])+'</div>':'')+'</div>'}).join('')}
 const _wgo=go;go=function(h){const m=/^wird\/(?:cat\/)?(day|farida|nafila|dhikr|counter|quran|ilm|tadrib|reckon|reports|prog|teacher|set|log)$/.exec(h);if(m&&!R.a&&wOpen){wOpen=m[1];return _wgo('wird')}return _wgo(h)};
+/* ===== لوحة اليوم: صفوف قابلة للطي وجدول الفرائض ===== */
+let wDOpen={},wPrOpen='';
+const WQ={farida:['هل صليت الفرائض؟','🕌'],nafila:['هل صليت النوافل؟','🌙'],quran:['هل قرأت القرآن؟','📖'],dhikr:['هل أتممت الأذكار؟','📿'],ilm:['هل طلبت العلم؟','📚'],tadrib:['هل أتممت التدريب؟','🎯'],akhlaq:['هل راجعت أخلاقك وسلوكك؟','🤲'],tawba:['هل استغفرت وتبت؟','🌿']};
+const WNEXT={none:'done',done:'miss',miss:'review',review:'none'};
+const WPCOL=[['mosque','في المسجد'],['jam','جماعة'],['time','على وقتها'],['qada','قضاء']];
+function wPrayTable(p,L,key,ed){let h='<div class="wtbl-wrap"><table class="wtbl"><thead><tr><th>الصلاة</th><th>الحالة</th>'+WPCOL.map(c=>'<th>'+c[1]+'</th>').join('')+'<th></th></tr></thead><tbody>';
+ L.forEach(i=>{const t=i.task,e=i.entry||{},o=e.opt||{};h+='<tr><td><b>'+escL((e.snap&&e.snap.title)||t.title).replace('صلاة ','')+'</b></td><td><button class="chip'+(i.state==='done'?' on':'')+'" data-w="st:'+t.id+':'+(WNEXT[i.state]||'done')+'"'+(ed?'':' disabled')+' aria-label="تغيير الحالة">'+esc(WC.PST[i.state]||'')+'</button></td>'+WPCOL.map(c=>'<td><button class="wchk'+(o[c[0]]?' on':'')+'" data-w="po:'+t.id+':'+c[0]+'" role="checkbox" aria-checked="'+!!o[c[0]]+'" aria-label="'+c[1]+'"'+(ed?'':' disabled')+'>'+(o[c[0]]?'✓':'')+'</button></td>').join('')+'<td><button class="wchk" data-w="pe:'+t.id+'" aria-label="تفاصيل">⋯</button></td></tr>'});
+ h+='</tbody></table></div><p class="mut">الأعمدة الاختيارية للتسجيل الشخصي فقط، وليست أحكاماً ولا تدل على قبول الصلاة. اضغط على الحالة لتبديلها: صليت، فاتتني، أحتاج مراجعة حكم، لم أصلِّ بعد.</p>';
+ const o=L.find(i=>i.task.id===wPrOpen);if(o)h+=wCard(p,o,key,ed);return h}
+function wDayBoard(p,key,ed){const w=wW(),stt=WC.dayStats(w,p,key);if(!stt.items.length)return '<div class="card mut">لا مهام لهذا اليوم.</div>';let h='';const first=WC.KIND_ORDER.find(k=>stt.items.some(i=>i.task.kind===k));
+ WC.KIND_ORDER.forEach(k=>{const L=stt.items.filter(i=>i.task.kind===k);if(!L.length)return;const q=WQ[k]||[WC.KINDS[k],'•'],dn=L.filter(i=>i.state==='done').length,op=wDOpen[k]!==undefined?!!wDOpen[k]:k===first;
+  h+='<div class="card wrow"><button class="wrow-h" data-w="dk:'+k+'" aria-expanded="'+op+'"><span class="wico">'+q[1]+'</span><b>'+q[0]+'</b><span class="tag'+(dn===L.length?' gold':'')+'">'+AR(dn)+'/'+AR(L.length)+'</span><span>'+(op?'▴':'▾')+'</span></button>';
+  if(op){h+='<div class="wrow-b">';const pr=L.filter(i=>i.prayer);if(k==='farida'&&pr.length)h+=wPrayTable(p,pr,key,ed);L.filter(i=>!(k==='farida'&&i.prayer)).forEach(i=>{h+=wCard(p,i,key,ed)});h+='</div>'}
+  h+='</div>'});return h}
+function wDHead(p,key,stt){const t=wToday();return '<div class="card wdh"><div class="srow" style="border:0;padding:0"><button class="chip" data-w="day:'+WC.addDays(key,-1)+'" aria-label="اليوم السابق">›</button><div style="text-align:center"><b>'+esc(wGreg(key))+'</b><div class="mut">'+esc(wHijri(key))+'</div></div><button class="chip" data-w="day:'+WC.addDays(key,1)+'" aria-label="اليوم التالي"'+(key<t?'':' disabled')+'>‹</button></div>'+(key!==t?'<div class="row"><button class="btn" data-w="day:'+t+'">العودة إلى اليوم</button></div>':'')+'<a class="btn pri wrep" data-go="wird/reports" role="button">التقرير</a><div style="font-size:1.6rem;font-weight:700;margin-top:8px">'+wPct(stt.pct)+'</div>'+wBar(stt.pct||0)+'<div class="mut">مكتملة كلياً '+AR(stt.full)+' من '+AR(stt.total)+'، المتبقي '+AR(stt.left)+(stt.part?'، جزئية '+AR(stt.part):'')+(stt.excluded?'، غير محسوبة '+AR(stt.excluded):'')+'</div><p class="mut" style="margin:6px 0 0">النسبة تقيس تنظيمك لما سجلته أنت فقط، لا قبول العبادة ولا التقوى. الجزئي يُحسب بنسبته لا كاملاً.</p></div>'+(wEditable(key)?'':'<p class="mut">'+(key>t?'هذا اليوم لم يأتِ بعد.':'هذا يوم قديم للاطلاع فقط. يمكن تسجيل اليوم واليومين السابقين.')+'</p>')}
 function vWirdDay(){const w=wW(),p=wProg();if(!p)return wBack('wird')+wNeedProg();const key=wDay,stt=WC.dayStats(w,p,key);
- return wBack('wird')+'<h2 style="margin-top:0">محاسبة اليوم</h2>'+wMsgBox()+wDayNav(key)+wHead(p,key,stt)+wDayHtml(p,key,null,wEditable(key))}
+ return wBack('wird')+'<h2 style="margin-top:0">محاسبة اليوم</h2>'+wMsgBox()+wDHead(p,key,stt)+wDayBoard(p,key,wEditable(key))}
 const WCATS={farida:['الفرائض',['farida']],nafila:['النوافل',['nafila']],dhikr:['الأذكار',['dhikr']],quran:['ورد القرآن',['quran']],ilm:['طلب العلم',['ilm']],tadrib:['التدريب العلمي',['tadrib']]};
 function vWirdCat(){const k=R.b||'farida',c=WCATS[k];if(!c)return vWirdHome();const w=wW(),p=wProg();let h=wBack('wird')+'<h2 style="margin-top:0">'+c[0]+'</h2>'+wMsgBox();if(!p)return h+wNeedProg();
  const key=wDay,ed=wEditable(key);h+=wDayNav(key);
@@ -245,6 +260,9 @@ function wAct(a,d){const w=wW(),p=wProg();const A=a.split(':');const c=A[0];
  if(c==='rcvview'){const el=document.getElementById('wrcv'),r=WC.decode(el?el.value:'');if(r.err||!r.ok||r.ok.type!=='program'){wMsg=r.err||'هذا الرمز ليس برنامجاً.';render();return}wRcv=r.ok;wMsg='';render();return}
  if(c==='rcvaccept'){if(!wRcv)return;const o=wRcv;wRcv=null;wImport(o);return}
  if(c==='rcvreject'){wRcv=null;wMsg='رُفض البرنامج ولم يُحفظ.';render();return}
+ if(c==='dk'){const f=WC.KIND_ORDER.find(k=>WC.dayStats(w,p,wDay).items.some(i=>i.task.kind===k));wDOpen[A[1]]=!(wDOpen[A[1]]!==undefined?wDOpen[A[1]]:A[1]===f);render();return}
+ if(c==='pe'){wPrOpen=wPrOpen===A[1]?'':A[1];render();return}
+ if(c==='po'&&p){const t=wEntryTask(p,A[1],wDay);if(!t)return;const e=(WC.getLog(w,wDay,p.id)||{})[A[1]]||{};const o=Object.assign({},e.opt||{});o[A[2]]=!o[A[2]];if(wSet(p,A[1],{opt:o})){save();render()}return}
  if(c==='acc'){wOpen=wOpen===A[1]?'':A[1];if(wOpen==='day')wDay=wToday();render();return}
  if(c==='day'){wDay=A[1];return}
  if(c==='act'){w.active=A[1];save();render();return}
