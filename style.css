@@ -279,3 +279,5 @@ body.th-glass .adlist,body.th-glass .adcard{background:linear-gradient(160deg,rg
 .card input[type=text],.card select{width:100%}
 .card details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+
+.wacc{padding:0}.wacc-h{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;background:none;border:0;font:inherit;color:inherit;text-align:right;cursor:pointer}.wacc-b{padding:4px 12px 12px}
