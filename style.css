@@ -275,3 +275,7 @@ body.th-glass main{padding-bottom:96px}
 .adlt{min-height:52px;display:flex;flex-direction:column;justify-content:center}
 .adprg{clear:both;margin-top:12px}.adprg .bar i{background:var(--adc)}
 body.th-glass .adlist,body.th-glass .adcard{background:linear-gradient(160deg,rgba(26,46,37,.92),rgba(16,29,23,.92))}
+.card input[type=text],.card input[type=number],.card input[type=date],.card input[type=time],.card select{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);max-width:100%;min-height:44px}
+.card input[type=text],.card select{width:100%}
+.card details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
