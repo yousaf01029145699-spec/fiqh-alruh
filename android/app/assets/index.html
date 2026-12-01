@@ -47542,6 +47542,7 @@ function wStateChips(p,it,key,ed){const t=it.task,id=t.id;let o=[];
 function wCard(p,it,key,ed){const t=it.task,id=t.id,e=it.entry||{};const st=it.state;
  const nm=e.snap&&e.snap.title?e.snap.title:t.title;
  let h='<div class="card'+(st==='done'?' done':'')+'" id="wc-'+id+'"><div class="srow" style="border:0;padding:0"><div><b>'+escL(nm)+'</b></div><span class="tag'+(st==='done'?' gold':'')+'">'+esc(it.prayer?(WC.PST[st]||WC.ST[st]):(st==='post'&&p.source==='teacher'?'مؤجلة بموافقة الأستاذ':WC.ST[st]))+'</span></div>'+wTaskMeta(it)+wTaskDetail(t);
+ if(it.target==null&&t.kind!=='farida'&&t.kind!=='ilm')h+='<div class="mut">العدد: يحدده الأستاذ (أو أنت) عند الضبط</div>';
  if(it.target!=null){h+='<div class="mut">العدد المطلوب: '+(t.by==='student'||p.source!=='teacher'?'حسب تحديدك':'حسب تحديد الأستاذ')+' '+AR(it.target)+(t.unit?' '+esc(t.unit):'')+'<br>العدد المنجز: '+AR(it.done)+'<br>المتبقي: '+AR(it.remain)+'</div>'+wBar(Math.round(Math.min(1,(it.done||0)/it.target)*100));
   if(t.ovr&&t.base!=null)h+='<div class="mut">العدد الأصلي من الأستاذ: '+AR(t.base)+'. '+(t.personal?'هذا تعديل شخصي منك ولم يوافق عليه الأستاذ بعد.':'وافق الأستاذ على التعديل.')+'</div>'}
  if(ed){
@@ -47566,7 +47567,15 @@ function wHead(p,key,stt){const full=stt.full,tot=stt.total;
 function wDayNav(key){const t=wToday();return '<div class="row"><button class="btn" data-w="day:'+WC.addDays(key,-1)+'">‹ اليوم السابق</button>'+(key!==t?'<button class="btn" data-w="day:'+t+'">اليوم</button>':'')+(key<t?'<button class="btn" data-w="day:'+WC.addDays(key,1)+'">اليوم التالي ›</button>':'')+'</div>'+(wEditable(key)?'':'<p class="mut">'+(key>t?'هذا اليوم لم يأتِ بعد.':'هذا يوم قديم للاطلاع فقط. يمكن تسجيل اليوم واليومين السابقين.')+'</p>')}
 function wNeedProg(){return '<div class="card"><h3>لا يوجد برنامج بعد</h3><p class="mut">لا يضع التطبيق وِرداً من عنده. ابدأ بنفسك أو استلم برنامجاً من أستاذك.</p><div class="row"><button class="btn pri" data-w="newprog">برنامج ذاتي جديد</button><button class="btn" data-go="wird/teacher">استلام برنامج من الأستاذ</button></div></div>'}
 /* ===== الشاشات ===== */
-function vWirdHome(){wDay=wToday();const w=wW(),p=wProg();let h='<h2 style="margin-top:0">ورد المحاسبة</h2>';h+=wMsgBox();
+function wSeed(){const w=wW();if(w.programs.length||w.seeded)return;const np=WC.newProg({name:'برنامجي',source:'self'});const k=wToday(),add=(t,n)=>WC.addTask(np,k,Object.assign(t,{by:'self'}),n||'برنامج مبدئي');
+ WPRAY.forEach(x=>add({kind:'farida',title:'صلاة '+x[1],prayer:x[0]}));
+ WNAF.forEach(x=>add({kind:'nafila',title:x[0],lesson:x[1]}));
+ ['sabah','masaa','nawm','istiqaz'].forEach(id=>{const sc=(window.ADHKAR_SECTIONS||[]).find(z=>z.id===id);if(sc)add({kind:'dhikr',title:sc.title,note:'الأذكار بمصادرها في مكتبة الأذكار. العدد التدريبي يحدده الأستاذ.'})});
+ add({kind:'dhikr',title:'ذكر حر'});
+ ['قراءة','حفظ جديد','مراجعة الحفظ'].forEach(m=>add({kind:'quran',sub:m,title:m}));
+ add({kind:'ilm',title:'درس طلب العلم'});add({kind:'tadrib',title:'تدريب علمي'});
+ w.programs.push(np);w.active=np.id;w.seeded=1;WC.logChange(w,np.id,'أنت','برنامج مبدئي بكل أنواع الورد بلا أعداد');save()}
+function vWirdHome(){wSeed();wDay=wToday();const w=wW(),p=wProg();let h='<h2 style="margin-top:0">ورد المحاسبة</h2>';h+=wMsgBox();
  if(!p)return h+'<p class="mut">نظام متابعة يومي للفرائض والنوافل والأذكار والقرآن وطلب العلم ومحاسبة النفس، ويحدد برنامجه الأستاذ أو أنت.</p>'+wNeedProg()+wNav();
  const key=wToday(),stt=WC.dayStats(w,p,key);h+=wHead(p,key,stt);
  const pend=stt.items.filter(i=>i.frac!=null&&i.state!=='done').slice(0,5);
