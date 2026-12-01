@@ -294,6 +294,8 @@ body.th-glass .adlist,body.th-glass .adcard{background:linear-gradient(160deg,rg
 .wchk{min-width:30px;min-height:30px;border-radius:8px;border:1.5px solid #c9a24b;background:none;color:inherit;font:inherit;cursor:pointer}.wchk.on{background:#c9a24b;color:#111}
 .wrep{display:block;width:100%;text-align:center;margin-top:10px;border-radius:12px;padding:10px;box-sizing:border-box}
 .wtbl th{white-space:nowrap;font-size:.68rem}.wtbl td .chip{padding:4px 6px;font-size:.72rem;white-space:nowrap}.wtbl th,.wtbl td{padding:5px 1px}.wtbl td:first-child{white-space:nowrap}.wdh .mut{font-size:.8rem}
+
+.wcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.wcal i{text-align:center;font-style:normal}.wcl{font-size:.75rem;color:var(--mut,#888)}.wcd{aspect-ratio:1;border-radius:8px;border:1px solid rgba(128,128,128,.3);background:none;color:inherit;font:inherit;font-size:.8rem;cursor:pointer;padding:0}.wcd.today{border-color:#c9a24b;border-width:2px}.wcd.sel{outline:2px solid #1d6b4f}
 </style></head><body><div id="app"><header><div class="top"><h1>فِقْهُ الرُّوح<small>فقه العبادات بروحٍ هادئة</small></h1><button class="ib" id="darkbtn" aria-label="الوضع الليلي"></button><button class="ib setb" id="setbtn" aria-label="الإعدادات"></button></div><div class="search"><input id="q" type="search" placeholder="ابحث في الأحكام والمعاني والمواقف" aria-label="بحث"></div></header><main id="view"></main></div><nav id="navbar" aria-label="التنقل"></nav><script>const DISCLAIMER = "محتوى تعليمي موثّق بالمصادر، وليس فتوى شخصية. يُرجع لأهل العلم في النوازل.";
 const SCHOOLS = {
  "hanafi": {
@@ -46765,6 +46767,7 @@ function tgt(task,e){return e&&e.snap&&e.snap.target!=null?e.snap.target:(task.t
 function evalTask(task,e){
  const isP=task.kind==='farida'&&task.prayer;
  let st=e&&e.state?e.state:'none';const t=tgt(task,e),done=e&&e.done!=null?+e.done:0;
+ if(task.occ&&!(e&&(e.state||e.done))){return {state:'none',frac:null,target:t,done:0,remain:t,prayer:isP}}
  if(task.restDay&&!(e&&e.state)){return {state:'na',frac:null,target:t,done:0,remain:t,prayer:isP}}
  if(t!=null&&t>0&&st!=='na'&&st!=='post'&&st!=='review'){if(done>=t)st='done';else if(done>0&&(st==='none'||st==='prog'))st='prog'}
  let frac;
@@ -47503,7 +47506,7 @@ const escL=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const WSUR=['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
 const WQST=['لم أبدأ','قيد الحفظ','محفوظة','تحتاج مراجعة'];
 const WPRAY=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
-const WNAF=[['السنن الرواتب','rawatib'],['قيام الليل','qiyam'],['الوتر','tatawwu'],['صلاة الضحى','duha'],['تحية المسجد','tatawwu'],['نافلة مطلقة','tatawwu'],['صيام التطوع','siyam2'],['صيام يوم ورد في فضله حديث ثابت','siyam2'],['عمل بر تطوعي','sadaqa']];
+const WNAF=[['السنن الرواتب','rawatib'],['قيام الليل','qiyam'],['الوتر','tatawwu'],['صلاة الضحى','duha'],['تحية المسجد','tatawwu'],['نافلة مطلقة','tatawwu'],['صيام التطوع','siyam2'],['صيام يوم ورد في فضله حديث ثابت','siyam2'],['عمل بر تطوعي','sadaqa'],['سنة الفجر','rawatib'],['التهجد','qiyam'],['صلاة التوبة','tatawwu','عند الحاجة بعد ذنب'],['صلاة الاستخارة','tatawwu','عند الهمّ بأمر']];
 const WDHK=['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','لا حول ولا قوة إلا بالله','أستغفر الله','اللهم صل وسلم على نبينا محمد ﷺ'];
 const WSCI=['عقيدة','فقه','تفسير','حديث','سيرة','تزكية','لغة عربية','تجويد','علم آخر'];
 const WTRN=['حفظ متن','مراجعة متن','تسميع المحفوظ','حل أسئلة','كتابة فوائد','تلخيص الدرس','مراجعة مسائل','اختبار معلومات','تطبيق ما تعلمه','كتابة بحث قصير','إعداد واجب علمي'];
@@ -47551,7 +47554,7 @@ function wStateChips(p,it,key,ed){const t=it.task,id=t.id;let o=[];
 function wCard(p,it,key,ed){const t=it.task,id=t.id,e=it.entry||{};const st=it.state;
  const nm=e.snap&&e.snap.title?e.snap.title:t.title;
  let h='<div class="card'+(st==='done'?' done':'')+'" id="wc-'+id+'"><div class="srow" style="border:0;padding:0"><div><b>'+escL(nm)+'</b></div><span class="tag'+(st==='done'?' gold':'')+'">'+esc(it.prayer?(WC.PST[st]||WC.ST[st]):(st==='post'&&p.source==='teacher'?'مؤجلة بموافقة الأستاذ':WC.ST[st]))+'</span></div>'+wTaskMeta(it)+wTaskDetail(t);
- if(it.target==null&&t.kind!=='farida'&&t.kind!=='ilm'&&p.source==='teacher')h+='<div class="mut">العدد: يحدده الأستاذ</div>';if(t.est)h+='<div class="mut">تقدير تدريبي قابل للتعديل، وليس عدداً شرعياً</div>';
+ if(it.target==null&&t.kind!=='farida'&&t.kind!=='ilm'&&p.source==='teacher')h+='<div class="mut">العدد: يحدده الأستاذ</div>';if(t.occ)h+='<div class="mut">تظهر عند المناسبة: '+escL(t.occ)+'. لا تدخل في النسبة إلا إذا سجلتها.</div>';if(t.est)h+='<div class="mut">تقدير تدريبي قابل للتعديل، وليس عدداً شرعياً</div>';
  if(it.target!=null){h+='<div class="mut">العدد المطلوب: '+(t.by==='student'||p.source!=='teacher'?'حسب تحديدك':'حسب تحديد الأستاذ')+' '+AR(it.target)+(t.unit?' '+esc(t.unit):'')+'<br>العدد المنجز: '+AR(it.done)+'<br>المتبقي: '+AR(it.remain)+'</div>'+wBar(Math.round(Math.min(1,(it.done||0)/it.target)*100));
   if(t.ovr&&t.base!=null)h+='<div class="mut">العدد الأصلي من الأستاذ: '+AR(t.base)+'. '+(t.personal?'هذا تعديل شخصي منك ولم يوافق عليه الأستاذ بعد.':'وافق الأستاذ على التعديل.')+'</div>'}
  if(ed){
@@ -47584,7 +47587,7 @@ function wSeed(){const w=wW();if(w.programs.length||w.seeded)return;const np=WC.
  ['قراءة','حفظ جديد','مراجعة الحفظ'].forEach(m=>add({kind:'quran',sub:m,title:m}));
  add({kind:'ilm',title:'درس طلب العلم'});add({kind:'tadrib',title:'تدريب علمي'});
  w.programs.push(np);w.active=np.id;w.seeded=1;WC.logChange(w,np.id,'أنت','برنامج مبدئي بكل أنواع الورد بلا أعداد');save()}
-function vWirdHome(){wDay=wToday();const w=wW(),p=wProg();let h='<h2 style="margin-top:0">ورد المحاسبة</h2>';h+=wMsgBox();
+function vWirdHome(){wDay=wToday();const w=wW(),p=wProg();let h='<h2 style="margin-top:0">ورد المحاسبة اليومية (عباداتي)</h2>';h+=wMsgBox();
  if(!p)return h+'<p class="mut">نظام متابعة يومي للفرائض والنوافل والأذكار والقرآن وطلب العلم ومحاسبة النفس، ويحدد برنامجه الأستاذ أو أنت.</p>'+wNeedProg()+wNav();
  const key=wToday(),stt=WC.dayStats(w,p,key);h+=wHead(p,key,stt);
  const pend=stt.items.filter(i=>i.frac!=null&&i.state!=='done').slice(0,5);
@@ -47595,29 +47598,29 @@ function vWirdHome(){wDay=wToday();const w=wW(),p=wProg();let h='<h2 style="marg
  if(yl.length)h+='<div class="card"><b>من أمس: '+AR(yl.length)+' غير مكتملة</b><p class="mut">لا تضاف إلى اليوم تلقائياً ولا يتضاعف ورد اليوم بسببها.</p><button class="btn" data-w="day:'+y+'" data-go="wird/day">مراجعتها وخيارات التعويض</button></div>';
  return h+wNav()}
 let wOpen='';
-const WSECV={day:['day',null,vWirdDay],farida:['cat','farida',vWirdCat],nafila:['cat','nafila',vWirdCat],dhikr:['cat','dhikr',vWirdCat],counter:['counter',null,vWirdCounter],quran:['cat','quran',vWirdCat],ilm:['cat','ilm',vWirdCat],tadrib:['cat','tadrib',vWirdCat],reckon:['reckon',null,vWirdReckon],reports:['reports',null,vWirdReports],prog:['prog',null,vWirdProg],teacher:['teacher',null,vWirdTeacher],set:['set',null,vWirdSet],log:['log',null,vWirdLog]};
+const WSECV={day:['day',null,vWirdDay],farida:['cat','farida',vWirdCat],nafila:['cat','nafila',vWirdCat],dhikr:['cat','dhikr',vWirdCat],counter:['counter',null,vWirdCounter],quran:['cat','quran',vWirdCat],ilm:['cat','ilm',vWirdCat],tadrib:['cat','tadrib',vWirdCat],reckon:['reckon',null,vWirdReckon],reports:['reports',null,vWirdReports],atr:['atr',null,vWirdAtr],prog:['prog',null,vWirdProg],teacher:['teacher',null,vWirdTeacher],set:['set',null,vWirdSet],log:['log',null,vWirdLog]};
 function wSecBody(k){const d=WSECV[k];if(!d)return '';const sa=R.a,sb=R.b;let h='';try{R.a=d[0];R.b=d[1];h=d[2]()}catch(e){h='<div class="card mut">تعذر عرض هذا القسم</div>'}R.a=sa;R.b=sb;
  return h.replace(/<button class="back"[^>]*>.*?<\/button>/,'').replace(/<h2[^>]*>.*?<\/h2>/,'')}
-function wNav(){const items=[['day','محاسبة اليوم'],['farida','الفرائض'],['nafila','النوافل'],['dhikr','الأذكار'],['counter','عداد الذكر'],['quran','ورد القرآن'],['ilm','طلب العلم'],['tadrib','التدريب العلمي'],['reckon','محاسبة النفس'],['reports','التقارير'],['prog','البرنامج التربوي'],['teacher','الأستاذ'],['set','إعدادات الورد'],['log','سجل الإنجازات']];
+function wNav(){const items=[['day','محاسبة اليوم'],['farida','الفرائض'],['nafila','النوافل'],['dhikr','الأذكار'],['counter','عداد الذكر'],['quran','ورد القرآن'],['ilm','طلب العلم'],['tadrib','التدريب العلمي'],['reckon','محاسبة النفس'],['atr','تقرير عباداتي'],['reports','التقارير'],['prog','البرنامج التربوي'],['teacher','الأستاذ'],['set','إعدادات الورد'],['log','سجل الإنجازات']];
  return '<h3>الأقسام</h3>'+items.map(x=>{const o=wOpen===x[0];return '<div class="card wacc"><button class="wacc-h" data-w="acc:'+x[0]+'" aria-expanded="'+o+'"><b>'+x[1]+'</b><span>'+(o?'▴':'▾')+'</span></button>'+(o?'<div class="wacc-b">'+wSecBody(x[0])+'</div>':'')+'</div>'}).join('')}
 const _wgo=go;go=function(h){const m=/^wird\/(?:cat\/)?(day|farida|nafila|dhikr|counter|quran|ilm|tadrib|reckon|reports|prog|teacher|set|log)$/.exec(h);if(m&&!R.a&&wOpen){wOpen=m[1];return _wgo('wird')}return _wgo(h)};
 /* ===== لوحة اليوم: صفوف قابلة للطي وجدول الفرائض ===== */
 let wDOpen={},wPrOpen='';
 const WQ={farida:['هل صليت الفرائض؟','🕌'],nafila:['هل صليت النوافل؟','🌙'],quran:['هل قرأت القرآن؟','📖'],dhikr:['هل أتممت الأذكار؟','📿'],ilm:['هل طلبت العلم؟','📚'],tadrib:['هل أتممت التدريب؟','🎯'],akhlaq:['هل راجعت أخلاقك وسلوكك؟','🤲'],tawba:['هل استغفرت وتبت؟','🌿']};
 const WNEXT={none:'done',done:'miss',miss:'review',review:'none'};
-const WPCOL=[['mosque','في المسجد'],['jam','جماعة'],['time','على وقتها'],['qada','قضاء']];
+const WPCOL=[['jam','جماعة'],['time','على وقتها'],['sunan','السنن'],['qada','قضاء']];
 function wPrayTable(p,L,key,ed){let h='<div class="wtbl-wrap"><table class="wtbl"><thead><tr><th>الصلاة</th><th>الحالة</th>'+WPCOL.map(c=>'<th>'+c[1]+'</th>').join('')+'<th></th></tr></thead><tbody>';
  L.forEach(i=>{const t=i.task,e=i.entry||{},o=e.opt||{};h+='<tr><td><b>'+escL((e.snap&&e.snap.title)||t.title).replace('صلاة ','')+'</b></td><td><button class="chip'+(i.state==='done'?' on':'')+'" data-w="st:'+t.id+':'+(WNEXT[i.state]||'done')+'"'+(ed?'':' disabled')+' aria-label="تغيير الحالة">'+esc(WC.PST[i.state]||'')+'</button></td>'+WPCOL.map(c=>'<td><button class="wchk'+(o[c[0]]?' on':'')+'" data-w="po:'+t.id+':'+c[0]+'" role="checkbox" aria-checked="'+!!o[c[0]]+'" aria-label="'+c[1]+'"'+(ed?'':' disabled')+'>'+(o[c[0]]?'✓':'')+'</button></td>').join('')+'<td><button class="wchk" data-w="pe:'+t.id+'" aria-label="تفاصيل">⋯</button></td></tr>'});
  h+='</tbody></table></div><p class="mut">الأعمدة الاختيارية للتسجيل الشخصي فقط، وليست أحكاماً ولا تدل على قبول الصلاة. اضغط على الحالة لتبديلها: صليت، فاتتني، أحتاج مراجعة حكم، لم أصلِّ بعد.</p>';
  const o=L.find(i=>i.task.id===wPrOpen);if(o)h+=wCard(p,o,key,ed);return h}
-function wDayBoard(p,key,ed){const w=wW(),stt=WC.dayStats(w,p,key);if(!stt.items.length)return '<div class="card mut">لا مهام لهذا اليوم.</div>';let h='';const first=WC.KIND_ORDER.find(k=>stt.items.some(i=>i.task.kind===k));
+function wDayBoard(p,key,ed){const w=wW(),stt=WC.dayStats(w,p,key);let h=stt.items.length?'':'<div class="card mut">لا مهام في برنامجك لهذا اليوم.</div>';const first=WC.KIND_ORDER.find(k=>stt.items.some(i=>i.task.kind===k));
  WC.KIND_ORDER.forEach(k=>{const L=stt.items.filter(i=>i.task.kind===k);if(!L.length)return;const q=WQ[k]||[WC.KINDS[k],'•'],dn=L.filter(i=>i.state==='done').length,op=wDOpen[k]!==undefined?!!wDOpen[k]:k===first;
   h+='<div class="card wrow"><button class="wrow-h" data-w="dk:'+k+'" aria-expanded="'+op+'"><span class="wico">'+q[1]+'</span><b>'+q[0]+'</b><span class="tag'+(dn===L.length?' gold':'')+'">'+AR(dn)+'/'+AR(L.length)+'</span><span>'+(op?'▴':'▾')+'</span></button>';
   if(op){h+='<div class="wrow-b">';const pr=L.filter(i=>i.prayer);if(k==='farida'&&pr.length)h+=wPrayTable(p,pr,key,ed);L.filter(i=>!(k==='farida'&&i.prayer)).forEach(i=>{h+=wCard(p,i,key,ed)});h+='</div>'}
-  h+='</div>'});return h}
-function wDHead(p,key,stt){const t=wToday();return '<div class="card wdh"><div class="srow" style="border:0;padding:0"><button class="chip" data-w="day:'+WC.addDays(key,-1)+'" aria-label="اليوم السابق">›</button><div style="text-align:center"><b>'+esc(wGreg(key))+'</b><div class="mut">'+esc(wHijri(key))+'</div></div><button class="chip" data-w="day:'+WC.addDays(key,1)+'" aria-label="اليوم التالي"'+(key<t?'':' disabled')+'>‹</button></div>'+(key!==t?'<div class="row"><button class="btn" data-w="day:'+t+'">العودة إلى اليوم</button></div>':'')+'<a class="btn pri wrep" data-go="wird/reports" role="button">التقرير</a><div style="font-size:1.6rem;font-weight:700;margin-top:8px">'+wPct(stt.pct)+'</div>'+wBar(stt.pct||0)+'<div class="mut">مكتملة كلياً '+AR(stt.full)+' من '+AR(stt.total)+'، المتبقي '+AR(stt.left)+(stt.part?'، جزئية '+AR(stt.part):'')+(stt.excluded?'، غير محسوبة '+AR(stt.excluded):'')+'</div><p class="mut" style="margin:6px 0 0">النسبة تقيس تنظيمك لما سجلته أنت فقط، لا قبول العبادة ولا التقوى. الجزئي يُحسب بنسبته لا كاملاً.</p></div>'+(wEditable(key)?'':'<p class="mut">'+(key>t?'هذا اليوم لم يأتِ بعد.':'هذا يوم قديم للاطلاع فقط. يمكن تسجيل اليوم واليومين السابقين.')+'</p>')}
+  h+='</div>'});return h+wExtraRows(key,ed)}
+function wDHead(p,key,stt){const t=wToday();return '<div class="card wdh"><div class="srow" style="border:0;padding:0"><button class="chip" data-w="day:'+WC.addDays(key,-1)+'" aria-label="اليوم السابق">›</button><div style="text-align:center"><b>'+esc(wGreg(key))+'</b><div class="mut">'+esc(wHijri(key))+'</div></div><button class="chip" data-w="day:'+WC.addDays(key,1)+'" aria-label="اليوم التالي"'+(key<t?'':' disabled')+'>‹</button></div>'+(key!==t?'<div class="row"><button class="btn" data-w="day:'+t+'">العودة إلى اليوم</button></div>':'')+'<a class="btn pri wrep" data-go="wird/atr" role="button">تقرير عباداتي</a><div style="font-size:1.6rem;font-weight:700;margin-top:8px">'+wPct(stt.pct)+'</div>'+wBar(stt.pct||0)+'<div class="mut">مكتملة كلياً '+AR(stt.full)+' من '+AR(stt.total)+'، المتبقي '+AR(stt.left)+(stt.part?'، جزئية '+AR(stt.part):'')+(stt.excluded?'، غير محسوبة '+AR(stt.excluded):'')+'</div><p class="mut" style="margin:6px 0 0">النسبة تقيس تنظيمك لما سجلته أنت فقط، لا قبول العبادة ولا التقوى. الجزئي يُحسب بنسبته لا كاملاً.</p></div>'+(wEditable(key)?'':'<p class="mut">'+(key>t?'هذا اليوم لم يأتِ بعد.':'هذا يوم قديم للاطلاع فقط. يمكن تسجيل اليوم واليومين السابقين.')+'</p>')}
 function vWirdDay(){const w=wW(),p=wProg();if(!p)return wBack('wird')+wNeedProg();const key=wDay,stt=WC.dayStats(w,p,key);
- return wBack('wird')+'<h2 style="margin-top:0">محاسبة اليوم</h2>'+wMsgBox()+wDHead(p,key,stt)+wDayBoard(p,key,wEditable(key))}
+ return wBack('wird')+'<h2 style="margin-top:0">محاسبة اليوم</h2>'+wMsgBox()+wDHead(p,key,stt)+wEncourage(stt,p,key)+wMonthCal(p,key)+wDayBoard(p,key,wEditable(key))}
 const WCATS={farida:['الفرائض',['farida']],nafila:['النوافل',['nafila']],dhikr:['الأذكار',['dhikr']],quran:['ورد القرآن',['quran']],ilm:['طلب العلم',['ilm']],tadrib:['التدريب العلمي',['tadrib']]};
 function vWirdCat(){const k=R.b||'farida',c=WCATS[k];if(!c)return vWirdHome();const w=wW(),p=wProg();let h=wBack('wird')+'<h2 style="margin-top:0">'+c[0]+'</h2>'+wMsgBox();if(!p)return h+wNeedProg();
  const key=wDay,ed=wEditable(key);h+=wDayNav(key);
@@ -47724,7 +47727,7 @@ function wGoalHtml(w,p){const g=w.qcfg.goal||{};const rg=WC.report(w,p,WC.addDay
  return '<p class="mut">هدف شخصي تحدده أنت، مثل: أتم متوسطاً بنسبة معينة هذا الأسبوع.</p><div class="row"><input type="number" inputmode="numeric" min="1" max="100" id="wgoal" value="'+(g.pct||'')+'" placeholder="نسبة مستهدفة ٪" style="max-width:150px"><button class="btn" data-w="goalsave">حفظ</button></div>'+(g.pct?'<div>المتوسط الحالي: '+wPct(rg.avg)+' من '+AR(g.pct)+'٪</div>'+wBar(Math.min(100,Math.round((rg.avg||0)/g.pct*100))):'')}
 function wChart(rg){if(!rg.days.length)return '<span class="mut">لا بيانات.</span>';const mx=100;return '<div style="display:flex;align-items:flex-end;gap:4px;height:90px" role="img" aria-label="رسم يوضح نسبة الإنجاز اليومية">'+rg.days.map(d=>'<div title="'+esc(d.key)+'" style="flex:1;background:var(--acc);opacity:.85;border-radius:3px 3px 0 0;height:'+Math.max(3,Math.round((d.pct||0)/mx*90))+'px"></div>').join('')+'</div><div class="mut">مقارنتك بنفسك فقط. كل عمود يوم.</div>'}
 /* ===== الإعدادات والإشعارات ===== */
-const WSETROWS=[['ward','تذكير الورد','وقت تذكير يومي بورد اليوم'],['lesson','تذكير الدرس','تذكير بدرس طلب العلم'],['review','تذكير المراجعة','مراجعة الحفظ والمتون'],['reckon','تذكير المحاسبة اليومية','محاسبة النفس في آخر اليوم'],['left','تذكير بالمهام المتبقية','تنبيه بما بقي من مهام اليوم']];
+const WSETROWS=[['ward','تذكير الورد','وقت تذكير يومي بورد اليوم'],['lesson','تذكير الدرس','تذكير بدرس طلب العلم'],['review','تذكير المراجعة','مراجعة الحفظ والمتون'],['reckon','تذكير المحاسبة اليومية','محاسبة النفس في آخر اليوم'],['left','تذكير بالمهام المتبقية','تنبيه بما بقي من مهام اليوم'],['quran','تنبيه القرآن','وقت قراءة القرآن'],['adhkar','تنبيه الأذكار','وقت الأذكار'],['train','تنبيه الورد التدريبي','وقت الورد التدريبي']];
 function wNative(){return remNative()&&typeof window.__FIQH_REMIND.scheduleW==='function'}
 function wSetHtml(){const w=wW(),s=w.set;
  let h='<p class="mut">هذه إعدادات خاصة بقسم ورد المحاسبة، منفصلة عن تنبيهات الأذكار. الأصل ألا يصلك شيء حتى تفعّله وتحدد الوقت. لا تكثر التنبيهات بلا حاجة.</p><div class="srow"><div><b>تفعيل تنبيهات الورد</b></div><button class="tgl'+(s.on?' on':'')+'" role="switch" aria-checked="'+!!s.on+'" aria-label="تفعيل تنبيهات الورد" data-w="sw:on"><i></i></button></div>';
@@ -47762,6 +47765,13 @@ function wAct(a,d){const w=wW(),p=wProg();const A=a.split(':');const c=A[0];
  if(c==='dk'){const f=WC.KIND_ORDER.find(k=>WC.dayStats(w,p,wDay).items.some(i=>i.task.kind===k));wDOpen[A[1]]=!(wDOpen[A[1]]!==undefined?wDOpen[A[1]]:A[1]===f);render();return}
  if(c==='pe'){wPrOpen=wPrOpen===A[1]?'':A[1];render();return}
  if(c==='po'&&p){const t=wEntryTask(p,A[1],wDay);if(!t)return;const e=(WC.getLog(w,wDay,p.id)||{})[A[1]]||{};const o=Object.assign({},e.opt||{});o[A[2]]=!o[A[2]];if(wSet(p,A[1],{opt:o})){save();render()}return}
+ if(c==='xo'){const k=A.slice(1).join(':');wDOpen[k]=!wDOpen[k];render();return}
+ if(c==='atr'){wAtr=A[1];render();return}
+ if(c==='qx'){if(!wEditable(wDay)){toast('هذا اليوم للاطلاع فقط');return}const q=wQDw(wDay),d=parseFloat(A[2]);q[A[1]]=Math.max(0,Math.round(((+q[A[1]]||0)+d)*10)/10);save();render();return}
+ if(c==='ak'){if(!wEditable(wDay)){toast('هذا اليوم للاطلاع فقط');return}const x=wX(),k=A[1],sp=k.split('|'),sc=(window.ADHKAR_SECTIONS||[]).find(z=>z.id===sp[0]),it=sc&&sc.items[+sp[1]];if(!it||!it.s)return;const o=x.ad[wDay]||(x.ad[wDay]={}),c2=+it.c>0?+it.c:9999;o[k]=Math.max(0,Math.min(c2,(+o[k]||0)+parseInt(A[2],10)));save();render();return}
+ if(c==='dd'){if(!wEditable(wDay)){toast('هذا اليوم للاطلاع فقط');return}const x=wX(),o=x.dd[wDay]||(x.dd[wDay]={});o[A[1]]=!o[A[1]];save();render();return}
+ if(c==='ddadd'){const el=document.getElementById('wdn'),t=el?el.value.trim().slice(0,80):'';if(!t){toast('اكتب اسم العمل');return}const x=wX();x.deeds.push({id:'u:'+WC.uid(),t:t});save();render();return}
+ if(c==='dddel'){const x=wX();x.deeds=x.deeds.filter(d=>d.id!==A.slice(1).join(':'));save();render();return}
  if(c==='acc'){wOpen=wOpen===A[1]?'':A[1];if(wOpen==='day')wDay=wToday();render();return}
  if(c==='day'){wDay=A[1];return}
  if(c==='act'){w.active=A[1];save();render();return}
@@ -47837,7 +47847,7 @@ function wFormSync(){if(!wF)return;document.querySelectorAll('[data-wf]').forEac
 let wz=null,wRcv=null;
 const WEST={'p':null,'n:0':[12,'ركعة'],'n:1':[2,'ركعة'],'n:2':[1,'ركعة'],'n:3':[2,'ركعة'],'n:4':[2,'ركعة'],'n:5':[2,'ركعة'],'n:6':[1,'يوم'],'n:7':[1,'يوم'],'n:8':[1,'عمل'],'a:sabah':[1,'مرة'],'a:masaa':[1,'مرة'],'a:nawm':[1,'مرة'],'a:istiqaz':[1,'مرة'],'a:free':[100,'مرة'],'q:0':[2,'صفحات'],'q:1':[3,'آيات'],'q:2':[5,'آيات'],'q:3':[3,'مرات'],'q:4':[1,'آية'],'q:5':[3,'آيات'],'q:6':[1,'حكم'],'i:1':[1,'تدريب']};
 function wzItems(){const L=[];WPRAY.forEach(x=>L.push({k:'p:'+x[0],g:'الفرائض (متابعة كل صلاة منفصلة)',n:0,t:{kind:'farida',title:'صلاة '+x[1],prayer:x[0]}}));
- WNAF.forEach((x,i)=>L.push({k:'n:'+i,g:'النوافل (ليست فرائض)',t:{kind:'nafila',title:x[0],lesson:x[1]}}));
+ WNAF.forEach((x,i)=>L.push({k:'n:'+i,g:'النوافل (ليست فرائض)',t:Object.assign({kind:'nafila',title:x[0],lesson:x[1]},x[2]?{occ:x[2]}:(x[0]==='تحية المسجد'?{occ:'عند دخول المسجد'}:{}))}));
  (window.ADHKAR_SECTIONS||[]).forEach(sc=>L.push({k:'a:'+sc.id,g:'الأذكار (بمصادرها في المكتبة)',t:{kind:'dhikr',title:sc.title,note:'الأذكار بمصادرها في مكتبة الأذكار. العدد التدريبي منفصل عن العدد الوارد في المصدر.'}}));
  L.push({k:'a:free',g:'الأذكار (بمصادرها في المكتبة)',t:{kind:'dhikr',title:'ذكر حر'}});
  WQMODE.forEach((m,i)=>L.push({k:'q:'+i,g:'ورد القرآن',t:{kind:'quran',sub:m,title:m}}));
@@ -47863,12 +47873,85 @@ function vWirdReceive(){let h=wBack('wird','رجوع')+'<h2 style="margin-top:0"
  h+='<div class="card"><b>'+escL(o.name||'برنامج')+'</b>'+(ex?'<div class="mut">تحديث لبرنامج موجود: يسري من اليوم ولا يغير سجل الأيام السابقة.</div>':'')+'<div class="mut">الأستاذ: '+escL(o.teacher||'غير مذكور')+'<br>الطالب: '+escL(o.student||'-')+'<br>المدة: من '+esc(o.start||'-')+' إلى '+esc(o.end||'بلا تاريخ نهاية')+' | الإصدار '+AR(o.ver||1)+'</div>'+(o.goals?'<p>'+escL(o.goals)+'</p>':'')+'</div>';
  h+='<h3>المهام ('+AR(o.tasks.length)+')</h3>'+o.tasks.map(t=>'<div class="card"><b>'+escL(t.title||t.sub||'ورد')+'</b> <span class="tag">'+esc(WC.KINDS[t.kind]||'')+'</span><div class="mut">'+(t.target!=null?'العدد المطلوب حسب تحديد الأستاذ: '+AR(t.target)+(t.unit?' '+escL(t.unit):''):'بلا عدد محدد')+(t.time?' | الوقت '+esc(t.time):'')+(t.days&&t.days.length?' | '+t.days.map(d=>WDAYS[d]).join('، '):'')+'</div></div>').join('');
  return h+'<div class="row"><button class="btn pri" data-w="rcvaccept">قبول البرنامج</button><button class="btn" data-w="rcvreject">رفض</button></div>'}
-function wirdView(){const a=R.a;switch(a){case 'day':return vWirdDay();case 'cat':return vWirdCat();case 'counter':return vWirdCounter();case 'reckon':return vWirdReckon();case 'reports':return vWirdReports();case 'prog':return vWirdProg();case 'task':return vWirdTask();case 'teacher':return vWirdTeacher();case 'set':return vWirdSet();case 'log':return vWirdLog();case 'wizard':return vWirdWizard();case 'receive':return vWirdReceive();default:return vWirdHome()}}
+/* ===== عباداتي: تقويم، قرآن، أذكار بمصادرها، أعمال إضافية، محاسبة، تقرير ===== */
+function wX(){const w=wW();const x=w.ext||(w.ext={});['qd','ad','dd','eod','qg'].forEach(k=>{if(!x[k]||typeof x[k]!=='object'||Array.isArray(x[k]))x[k]={}});if(!Array.isArray(x.deeds))x.deeds=[];return x}
+const WQ0=()=>({pages:0,juz:0,hifz:0,rev:0,tasm:0,tath:0,s:{}});
+function wQDr(k){const q=wX().qd[k];return q?Object.assign(WQ0(),q,{s:q.s||{}}):WQ0()}
+function wQDw(k){const x=wX();return x.qd[k]||(x.qd[k]=WQ0())}
+const WDEEDS=[['d:dua','الدعاء'],['d:sadaqa','الصدقة'],['d:rahim','صلة الرحم'],['d:wal','بر الوالدين'],['d:ilm','طلب العلم الشرعي'],['d:dars','حضور درس علم'],['d:kitab','قراءة كتاب شرعي'],['d:hadith','حفظ حديث نبوي'],['d:hrev','مراجعة حديث محفوظ'],['d:amr','الأمر بالمعروف والنهي عن المنكر بضوابطه'],['d:khayr','أعمال الخير اليومية']];
+function wMonthCal(p,key){const w=wW(),t=wToday(),a=key.split('-'),y=+a[0],m=+a[1],first=y+'-'+p2(m)+'-01',n=new Date(y,m,0).getDate(),last=y+'-'+p2(m)+'-'+p2(n);
+ const off=(WC.dow(first)+1)%7,H=['س','ح','ن','ث','ر','خ','ج'];
+ let h='<div class="card"><div class="srow" style="border:0;padding:0"><button class="chip" data-w="day:'+WC.addDays(first,-1)+'" aria-label="الشهر السابق">›</button><b>'+esc(new Date(y,m-1,15).toLocaleDateString('ar',{month:'long',year:'numeric'}))+'</b><button class="chip" data-w="day:'+WC.addDays(last,1)+'"'+(last<t?'':' disabled')+' aria-label="الشهر التالي">‹</button></div><div class="wcal">'+H.map(x=>'<i class="wcl">'+x+'</i>').join('');
+ for(let i=0;i<off;i++)h+='<i></i>';
+ for(let d=1;d<=n;d++){const k=y+'-'+p2(m)+'-'+p2(d);let st=null;if(k<=t&&k>=p.start)st=WC.dayStats(w,p,k);const rec=st&&st.recorded>0&&st.pct!=null;const al=rec?(0.2+0.7*st.pct/100).toFixed(2):0;
+  h+='<button class="wcd'+(k===key?' sel':'')+(k===t?' today':'')+'" data-w="day:'+k+'" style="'+(rec?'background:rgba(201,162,75,'+al+')':'')+'" aria-label="'+k+(rec?' '+st.pct+'٪':' غير مسجل')+'">'+AR(d)+'</button>'}
+ return h+'</div><div class="mut">اللون الذهبي الأغمق نسبة أعلى. اليوم بلا لون معناه غير مسجل، وليس أنه لم يتم.</div></div>'}
+function wEncourage(stt,p,key){let m;if(!stt.total||!stt.recorded)m='ابدأ بتسجيل ما أنجزته اليوم. وما لم تسجله يبقى «غير مسجل».';else if(stt.pct>=100)m='أتممت ما سجلته لهذا اليوم، فالحمد لله. واصل بهدوء.';else if(stt.pct>=50)m='أنت في طريقك. أكمل ما بقي بقدر طاقتك.';else m='ابدأ بأيسر ما تقدر عليه، ثم زد بالتدريج.';return '<div class="card"><p style="margin:0">'+m+'</p></div>'}
+function wXRow(id,ico,title,sum,body){const op=!!wDOpen[id];return '<div class="card wrow"><button class="wrow-h" data-w="xo:'+id+'" aria-expanded="'+op+'"><span class="wico">'+ico+'</span><b>'+title+'</b>'+(sum?'<span class="tag">'+sum+'</span>':'')+'<span>'+(op?'▴':'▾')+'</span></button>'+(op?'<div class="wrow-b">'+body()+'</div>':'')+'</div>'}
+function wCtr(f,label,unit,steps,q,ed){return '<div class="srow"><div><b>'+label+'</b><div class="mut">'+AR(q[f])+' '+unit+'</div></div><div class="row">'+steps.map(s=>'<button class="btn'+(s>0?' pri':'')+'" data-w="qx:'+f+':'+s+'"'+(ed?'':' disabled')+'>'+(s>0?'+':'−')+AR(Math.abs(s))+'</button>').join('')+'</div></div>'}
+function wQuranBody(key,ed){const q=wQDr(key),g=wX().qg.pages;let h='<h3 style="margin-top:0">القراءة</h3>'+wCtr('pages','الصفحات المقروءة','صفحة',[-1,1],q,ed)+'<div class="srow"><div><b>هدفي اليومي (صفحات)</b><div class="mut">'+(g?'المقروء '+AR(q.pages)+' والمتبقي '+AR(Math.max(0,g-q.pages)):'اكتب هدفاً شخصياً أو اتركه فارغاً')+'</div></div><input type="number" inputmode="numeric" min="1" max="604" data-wqg="1" value="'+(g||'')+'" style="max-width:90px" aria-label="هدف الصفحات"></div>'+wCtr('juz','الأجزاء المقروءة (يمكن نصف جزء)','جزء',[-0.5,0.5,1],q,ed);
+ h+='<h3>الحفظ والمراجعة (منفصلان عن القراءة)</h3>'+wCtr('hifz','حفظ جديد','آية',[-1,1,5],q,ed)+wCtr('rev','مراجعة محفوظ سابق','آية',[-1,1,5],q,ed)+wCtr('tasm','تسميع','مرة',[-1,1],q,ed)+wCtr('tath','تثبيت الحفظ','مرة',[-1,1],q,ed);
+ const tot=Object.values(q.s).reduce((n,v)=>n+(+v||0),0),so=!!wDOpen['x:sur'];
+ h+='<button class="btn" data-w="xo:x:sur" aria-expanded="'+so+'" style="width:100%;margin-top:8px">'+(so?'إخفاء':'عرض')+' قائمة السور وصفحات كل سورة ('+AR(tot)+' صفحة اليوم)</button>';
+ if(so){h+='<p class="mut">اكتب عدد الصفحات التي قرأتها اليوم من كل سورة. المجموع التراكمي يظهر بجانبها ليسهل الاستكمال في يوم آخر.</p>'+WSUR.map((s,i)=>{const cum=Object.keys(wX().qd).reduce((n,k)=>n+(+((wX().qd[k].s||{})[s])||0),0);return '<div class="srow"><div>'+AR(i+1)+'. '+esc(s)+(cum?'<div class="mut">إجمالي المسجل: '+AR(cum)+' صفحة</div>':'')+'</div><input type="number" inputmode="decimal" min="0" max="700" step="0.5" data-wsq="'+esc(s)+'" value="'+escL(q.s[s]||'')+'" style="max-width:90px" aria-label="صفحات '+esc(s)+'"'+(ed?'':' disabled')+'></div>'}).join('')}
+ return h}
+function wAdhkarBody(key,ed){const A=wX().ad[key]||{};let h='<p class="mut">الأذكار هنا بمصادرها. العدد المعروض هو العدد الوارد في المصدر إن كان له عدد، وما بلا عدد محدد في مصدره لا أفرض عليه عدداً. لا يظهر ذكر بلا مصدر.</p>';
+ (window.ADHKAR_SECTIONS||[]).forEach(sc=>{const items=sc.items.map((it,i)=>[it,i]).filter(x=>x[0].s);if(!items.length)return;const id='x:ad:'+sc.id,op=!!wDOpen[id];const dn=items.filter(x=>{const c=+x[0].c;return c>0&&(+A[sc.id+'|'+x[1]]||0)>=c}).length;
+  h+='<button class="btn" data-w="xo:'+id+'" aria-expanded="'+op+'" style="width:100%;margin-top:6px">'+esc(sc.title)+' ('+AR(items.length)+')'+(dn?' - أُتم '+AR(dn):'')+'</button>';
+  if(op)h+=items.map(x=>{const it=x[0],k=sc.id+'|'+x[1],n=+A[k]||0,c=+it.c>0?+it.c:0;return '<div class="card"><div style="line-height:1.9">'+escL(it.t)+'</div><div class="mut">المصدر: '+escL(it.s)+'<br>'+(c?'العدد الوارد في المصدر: '+AR(c):'بلا عدد محدد في المصدر')+'</div><div class="row"><span class="tag'+(c&&n>=c?' gold':'')+'">'+AR(n)+(c?' / '+AR(c):'')+'</span><button class="btn pri" data-w="ak:'+k+':1"'+(ed?'':' disabled')+'>+١</button><button class="btn" data-w="ak:'+k+':-1"'+(ed?'':' disabled')+'>−</button></div></div>'}).join('')});
+ return h}
+function wDeedsBody(key,ed){const x=wX(),D=x.dd[key]||{};const all=WDEEDS.concat(x.deeds.map(d=>[d.id,d.t,1]));let h='<p class="mut">سجّل ما فعلته. ما لم تسجله يبقى «غير مسجل»، لا «لم يتم».</p>'+all.map(d=>'<div class="srow"><div>'+escL(d[1])+(D[d[0]]?'':' <span class="mut">(غير مسجل)</span>')+'</div><div class="row"><button class="wchk'+(D[d[0]]?' on':'')+'" data-w="dd:'+d[0]+'" role="checkbox" aria-checked="'+!!D[d[0]]+'" aria-label="'+escL(d[1])+'"'+(ed?'':' disabled')+'>'+(D[d[0]]?'✓':'')+'</button>'+(d[2]?'<button class="wchk" data-w="dddel:'+d[0]+'" aria-label="حذف">×</button>':'')+'</div></div>').join('');
+ return h+'<div class="row"><input type="text" id="wdn" placeholder="إضافة عمل شخصي" maxlength="80"><button class="btn pri" data-w="ddadd">إضافة</button></div>'}
+function wEodBody(key,ed){const x=wX();return '<p class="mut">محاسبة شخصية مختصرة. تبقى عندك، ولا تُشارك إلا إذا اخترت.</p><textarea data-weod="1" style="min-height:90px" placeholder="اكتب بإيجاز..."'+(ed?'':' disabled')+'>'+escL(x.eod[key]||'')+'</textarea>'}
+function wExtraRows(key,ed){const w=wW(),x=wX(),q=wQDr(key),A=x.ad[key]||{},D=x.dd[key]||{};
+ const nAd=Object.values(A).filter(v=>v>0).length,nD=Object.values(D).filter(Boolean).length,tD=WDEEDS.length+x.deeds.length;
+ return wXRow('x:quran','📖','عدّاد القرآن: صفحات وأجزاء وسور',q.pages||q.juz?AR(q.pages)+' ص':'',()=>wQuranBody(key,ed))+
+ wXRow('x:adhkar','📿','الأذكار بمصادرها',nAd?AR(nAd)+' مسجل':'',()=>wAdhkarBody(key,ed))+
+ wXRow('x:deeds','🤲','أعمال إضافية',AR(nD)+'/'+AR(tD),()=>wDeedsBody(key,ed))+
+ wXRow('x:eod','🌙','كيف كان يومك مع الله؟',x.eod[key]?'مكتوبة':'',()=>wEodBody(key,ed))}
+/* التقرير */
+function wRangeDays(p,n){const t=wToday(),L=[];for(let i=n-1;i>=0;i--){const k=WC.addDays(t,-i);if(k>=p.start)L.push(k)}return L}
+const WKL={farida:'الفرائض',nafila:'النوافل',dhikr:'الأذكار (برنامجك)',quran:'ورد القرآن',ilm:'طلب العلم',tadrib:'التدريب',akhlaq:'الأخلاق',tawba:'التوبة والاستغفار'};
+function wKindDay(st,k){const L=st.items.filter(i=>i.task.kind===k&&!(i.task.occ&&!(i.entry&&i.entry.state)));if(!L.length)return null;const rec=L.some(i=>i.entry&&i.entry.state);const act=k==='farida'?L.every(i=>i.state==='done'):L.some(i=>i.state==='done');return {rec,act}}
+function wRepPeriod(p,n){const w=wW(),x=wX(),days=wRangeDays(p,n);if(!days.length)return '<div class="card mut">لا أيام في هذه الفترة بعد.</div>';let h='';const Y=days.length;
+ const sts=days.map(k=>WC.dayStats(w,p,k));const recd=sts.filter(s=>s.recorded>0&&s.pct!=null);
+ h+='<div class="card"><b>الانتظام لا كثرة الأرقام</b><div class="mut">الفترة: '+AR(Y)+' يوماً. أيام لها تسجيل: '+AR(recd.length)+'. أيام غير مسجلة: '+AR(Y-recd.length)+'.</div></div>';
+ const rows=[];Object.keys(WKL).forEach(k=>{let a=0,r=0,tot=0;sts.forEach(s=>{const d=wKindDay(s,k);if(!d)return;tot++;if(d.rec)r++;if(d.act)a++});if(tot)rows.push({l:WKL[k],a,r,tot})});
+ let qa=0,qr=0,ha=0,ra=0;days.forEach(k=>{const q=wQDr(k);if(q.pages>0||q.juz>0||Object.keys(q.s).length)qa++;if(q.hifz>0)ha++;if(q.rev>0||q.tasm>0||q.tath>0)ra++});
+ rows.push({l:'قراءة القرآن (العداد)',a:qa,tot:Y,r:null});rows.push({l:'الحفظ الجديد',a:ha,tot:Y,r:null});rows.push({l:'المراجعة والتسميع والتثبيت',a:ra,tot:Y,r:null});
+ const adD=days.filter(k=>Object.values(x.ad[k]||{}).some(v=>v>0)).length;rows.push({l:'الأذكار بمصادرها (العداد)',a:adD,tot:Y,r:null});
+ const dD=days.filter(k=>Object.values(x.dd[k]||{}).some(Boolean)).length;rows.push({l:'الأعمال الإضافية',a:dD,tot:Y,r:null});
+ h+=rows.map(r=>'<div class="card"><b>'+esc(r.l)+'</b><div class="mut">انتظم في '+AR(r.a)+' من '+AR(r.tot)+' يوماً'+(r.r!=null?'، لها تسجيل في '+AR(r.r)+' يوماً':'')+'</div>'+wBar(Math.round(r.a/r.tot*100))+'</div>').join('');
+ const rk=rows.filter(r=>r.tot>=3).map(r=>Object.assign({f:r.a/r.tot},r)).sort((a,b)=>b.f-a.f);
+ if(rk.length>1&&rk[0].f>0)h+='<div class="card"><b>الأكثر انتظاماً:</b> '+esc(rk[0].l)+'<br><b>تحتاج إلى عناية:</b> '+esc(rk[rk.length-1].l)+'<div class="mut">ترتيب بحسب أيام الانتظام المسجلة فقط، وهو لتنظيمك لا حكم على أحد.</div></div>';
+ if(recd.length>=4){const hf=Math.floor(recd.length/2),a1=recd.slice(0,hf).reduce((n,s)=>n+s.pct,0)/hf,a2=recd.slice(hf).reduce((n,s)=>n+s.pct,0)/(recd.length-hf),d=Math.round(a2-a1);h+='<div class="card"><b>التطور</b><div class="mut">متوسط النصف الأول '+wPct(Math.round(a1))+'، والثاني '+wPct(Math.round(a2))+'. '+(d>=5?'تحسن في الانتظام.':d<=-5?'قلّ التسجيل أو الإنجاز، وقد يكون لذلك أسباب. خفّف واستمر.':'ثبات في الانتظام.')+'</div></div>'}
+ return h}
+function wRepDay(p,key){const w=wW(),x=wX(),st=WC.dayStats(w,p,key),pk=WC.addDays(key,-1),ps=pk>=p.start?WC.dayStats(w,p,pk):null,r7=wRangeDays(p,8).filter(k=>k<key).map(k=>WC.dayStats(w,p,k)).filter(s=>s.recorded>0&&s.pct!=null);
+ let h='<div class="card"><b>'+esc(wGreg(key))+'</b><div class="mut">'+esc(wHijri(key))+'</div><div style="font-size:1.6rem;font-weight:700">'+wPct(st.pct)+'</div>'+wBar(st.pct||0)+'<div class="mut">مكتملة كلياً '+AR(st.full)+' من '+AR(st.total)+'، المتبقي '+AR(st.left)+'</div></div>';
+ const L=n=>{const r=st.items.filter(i=>i.task.kind===n);return r};
+ h+='<h3>ما سجلته في برنامجك</h3>'+st.items.map(i=>{const nm=(i.entry&&i.entry.snap&&i.entry.snap.title)||i.task.title;let s;if(!(i.entry&&i.entry.state)&&!(i.entry&&i.entry.done))s=i.task.occ?'عند المناسبة':'غير مسجلة';else if(i.state==='done')s='أتممت';else if(i.state==='part'||i.state==='prog')s='جزئي '+wPct(Math.round((i.frac||0)*100));else if(i.state==='miss')s=i.prayer?'فاتتني':'لم تتم (سجلتها أنت)';else s=(i.prayer?WC.PST[i.state]:WC.ST[i.state])||'';return '<div class="srow"><div>'+escL(nm)+'</div><span class="tag'+(i.state==='done'?' gold':'')+'">'+esc(s)+'</span></div>'}).join('');
+ const q=wQDr(key),qa=[];if(q.pages)qa.push('قراءة '+AR(q.pages)+' صفحة');if(q.juz)qa.push(AR(q.juz)+' جزء');Object.keys(q.s).forEach(s=>qa.push(s+': '+AR(q.s[s])+' ص'));
+ h+='<h3>القرآن</h3><div class="card"><div>القراءة: '+(qa.length?esc(qa.join('، ')):'غير مسجلة')+'</div><div>الحفظ الجديد: '+(q.hifz?AR(q.hifz)+' آية':'غير مسجل')+'</div><div>المراجعة: '+(q.rev||q.tasm||q.tath?[q.rev?'مراجعة '+AR(q.rev)+' آية':'',q.tasm?'تسميع '+AR(q.tasm)+' مرة':'',q.tath?'تثبيت '+AR(q.tath)+' مرة':''].filter(Boolean).join('، '):'غير مسجلة')+'</div></div>';
+ const A=x.ad[key]||{},ad=[];(window.ADHKAR_SECTIONS||[]).forEach(sc=>sc.items.forEach((it,i)=>{const n=+A[sc.id+'|'+i]||0;if(n>0){const c=+it.c>0?+it.c:0;ad.push((c&&n>=c?'أُتم: ':'')+(sc.title)+' ('+AR(n)+(c?'/'+AR(c):'')+')')}}));
+ h+='<h3>الأذكار بمصادرها</h3><div class="card">'+(ad.length?esc(ad.join('، ')):'غير مسجلة')+'</div>';
+ const D=x.dd[key]||{},dn=WDEEDS.concat(x.deeds.map(d=>[d.id,d.t])).filter(d=>D[d[0]]).map(d=>d[1]);h+='<h3>أعمال إضافية</h3><div class="card">'+(dn.length?escL(dn.join('، ')):'غير مسجلة')+'</div>';
+ h+='<h3>مقارنة</h3><div class="card"><div class="mut">'+(ps&&ps.recorded&&ps.pct!=null&&st.pct!=null?'أمس '+wPct(ps.pct)+(st.pct>ps.pct?'، واليوم أعلى.':st.pct<ps.pct?'، واليوم أقل.':'، واليوم مثله.'):'لا تسجيل أمس للمقارنة.')+'<br>'+(r7.length&&st.pct!=null?'متوسط أيامك المسجلة السابقة '+wPct(Math.round(r7.reduce((n,s)=>n+s.pct,0)/r7.length)):'')+'</div></div>';
+ h+='<h3>كيف كان يومك مع الله؟</h3><div class="card">'+(x.eod[key]?escL(x.eod[key]).replace(/\n/g,'<br>'):'<span class="mut">لم تكتب محاسبة اليوم.</span>')+'</div>';
+ return h+'<p class="mut">ما لم يُسجَّل يظهر «غير مسجلة»، ولا يعني أنه لم يُفعل.</p>'}
+let wAtr='day';
+function vWirdAtr(){const p=wProg();let h=wBack('wird')+'<h2 style="margin-top:0">تقرير عباداتي</h2>'+wMsgBox();if(!p)return h+wNeedProg();
+ h+='<div class="chips">'+[['day','اليوم'],['week','أسبوعي'],['month','شهري']].map(c=>'<button class="chip'+(wAtr===c[0]?' on':'')+'" data-w="atr:'+c[0]+'">'+c[1]+'</button>').join('')+'</div>';
+ return h+(wAtr==='day'?wRepDay(p,wDay):wRepPeriod(p,wAtr==='week'?7:30))+'<p class="mut">التقرير لتنظيمك، لا حكم على عبادتك ولا قبولها.</p>'}
+function wirdView(){const a=R.a;switch(a){case 'day':return vWirdDay();case 'cat':return vWirdCat();case 'counter':return vWirdCounter();case 'reckon':return vWirdReckon();case 'reports':return vWirdReports();case 'prog':return vWirdProg();case 'task':return vWirdTask();case 'teacher':return vWirdTeacher();case 'set':return vWirdSet();case 'log':return vWirdLog();case 'atr':return vWirdAtr();case 'wizard':return vWirdWizard();case 'receive':return vWirdReceive();default:return vWirdHome()}}
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-w]');if(!t||t.disabled)return;ev.preventDefault();const dd=t.dataset,act=dd.w;
  try{wAct(act,dd)}catch(e){toast('تعذر تنفيذ الأمر')}
  if(dd.go){ev.stopImmediatePropagation();go(dd.go);return}
  if(act.indexOf('day:')===0)render()});
-document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset)return;if(el.dataset.wtime){const w=wW(),m=/^(\d{2}):(\d{2})$/.exec(el.value);w.set.times[el.dataset.wtime]=m?el.value:null;if(m&&!w.set.on){w.set.on=true}save();wSync();render();return}
+document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset)return;
+ if(el.dataset.wsq!==undefined){if(!wEditable(wDay)){return}const q=wQDw(wDay),v=parseFloat(el.value);if(v>0&&v<=700)q.s[el.dataset.wsq]=v;else delete q.s[el.dataset.wsq];save();render();return}
+ if(el.dataset.wqg){const v=parseInt(el.value,10),x=wX();if(v>=1&&v<=604)x.qg.pages=v;else delete x.qg.pages;save();render();return}
+ if(el.dataset.weod){if(!wEditable(wDay))return;wX().eod[wDay]=el.value.slice(0,2000);save();toast('حُفظت محاسبتك');return}
+if(el.dataset.wtime){const w=wW(),m=/^(\d{2}):(\d{2})$/.exec(el.value);w.set.times[el.dataset.wtime]=m?el.value:null;if(m&&!w.set.on){w.set.on=true}save();wSync();render();return}
  if(el.dataset.wf==='litem'&&wF){wF.litem=el.value}});
 document.addEventListener('input',ev=>{const el=ev.target;if(el&&el.dataset&&el.dataset.wf&&wF)wF[el.dataset.wf]=el.value});
 

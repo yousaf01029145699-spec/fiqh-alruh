@@ -28,6 +28,7 @@ function tgt(task,e){return e&&e.snap&&e.snap.target!=null?e.snap.target:(task.t
 function evalTask(task,e){
  const isP=task.kind==='farida'&&task.prayer;
  let st=e&&e.state?e.state:'none';const t=tgt(task,e),done=e&&e.done!=null?+e.done:0;
+ if(task.occ&&!(e&&(e.state||e.done))){return {state:'none',frac:null,target:t,done:0,remain:t,prayer:isP}}
  if(task.restDay&&!(e&&e.state)){return {state:'na',frac:null,target:t,done:0,remain:t,prayer:isP}}
  if(t!=null&&t>0&&st!=='na'&&st!=='post'&&st!=='review'){if(done>=t)st='done';else if(done>0&&(st==='none'||st==='prog'))st='prog'}
  let frac;
