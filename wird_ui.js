@@ -52,7 +52,7 @@ function wStateChips(p,it,key,ed){const t=it.task,id=t.id;let o=[];
 function wCard(p,it,key,ed){const t=it.task,id=t.id,e=it.entry||{};const st=it.state;
  const nm=e.snap&&e.snap.title?e.snap.title:t.title;
  let h='<div class="card'+(st==='done'?' done':'')+'" id="wc-'+id+'"><div class="srow" style="border:0;padding:0"><div><b>'+escL(nm)+'</b></div><span class="tag'+(st==='done'?' gold':'')+'">'+esc(it.prayer?(WC.PST[st]||WC.ST[st]):(st==='post'&&p.source==='teacher'?'مؤجلة بموافقة الأستاذ':WC.ST[st]))+'</span></div>'+wTaskMeta(it)+wTaskDetail(t);
- if(it.target==null&&t.kind!=='farida'&&t.kind!=='ilm')h+='<div class="mut">العدد: يحدده الأستاذ (أو أنت) عند الضبط</div>';
+ if(it.target==null&&t.kind!=='farida'&&t.kind!=='ilm'&&p.source==='teacher')h+='<div class="mut">العدد: يحدده الأستاذ</div>';if(t.est)h+='<div class="mut">تقدير تدريبي قابل للتعديل، وليس عدداً شرعياً</div>';
  if(it.target!=null){h+='<div class="mut">العدد المطلوب: '+(t.by==='student'||p.source!=='teacher'?'حسب تحديدك':'حسب تحديد الأستاذ')+' '+AR(it.target)+(t.unit?' '+esc(t.unit):'')+'<br>العدد المنجز: '+AR(it.done)+'<br>المتبقي: '+AR(it.remain)+'</div>'+wBar(Math.round(Math.min(1,(it.done||0)/it.target)*100));
   if(t.ovr&&t.base!=null)h+='<div class="mut">العدد الأصلي من الأستاذ: '+AR(t.base)+'. '+(t.personal?'هذا تعديل شخصي منك ولم يوافق عليه الأستاذ بعد.':'وافق الأستاذ على التعديل.')+'</div>'}
  if(ed){
@@ -184,7 +184,7 @@ function vWirdTask(){const w=wW(),p=wProg();let h=wBack('wird/prog','البرن�
  +'<div class="row"><button class="btn pri" data-w="tsave">'+(isNew?'إضافة':'حفظ التعديل')+'</button><button class="btn" data-go="wird/prog">إلغاء</button></div><p class="mut">يسري التعديل من اليوم، ولا يغير سجلك في الأيام السابقة.</p></div>';return h}
 /* ===== الأستاذ ===== */
 function vWirdTeacher(){const w=wW();let h=wBack('wird')+'<h2 style="margin-top:0">الأستاذ والطالب</h2>'+wMsgBox();
- h+='<div class="card"><p class="mut">لا يتطلب التطبيق حساباً ولا خادماً. يتبادل الأستاذ والطالب رموزاً نصية (برنامج، تقرير، طلب، رد) يرسلونها بأي وسيلة، ويلصقها الطرف الآخر هنا. لا يصل شيء من الطالب إلى الأستاذ إلا إذا أنشأ الطالب الرمز وأرسله بنفسه.</p><div class="chips"><button class="chip'+(w.role==='student'?' on':'')+'" data-w="role:student">أنا طالب</button><button class="chip'+(w.role==='teacher'?' on':'')+'" data-w="role:teacher">أنا أستاذ</button></div><input type="text" id="wname" value="'+escL(w.name)+'" placeholder="اسمك" aria-label="اسمك"><button class="btn" data-w="savename">حفظ الاسم</button></div>';
+ h+='<div class="card"><div class="chips"><button class="chip'+(w.role==='student'?' on':'')+'" data-w="role:student">أنا طالب</button><button class="chip'+(w.role==='teacher'?' on':'')+'" data-w="role:teacher">أنا أستاذ</button></div><input type="text" id="wname" value="'+escL(w.name)+'" placeholder="اسمك" aria-label="اسمك"><button class="btn" data-w="savename">حفظ الاسم</button></div>';
  h+='<div class="card"><b>لصق رمز</b><textarea id="wpaste" dir="ltr" placeholder="الصق الرمز هنا (برنامج أو تقرير أو طلب أو رد)"></textarea><button class="btn pri" data-w="import">استيراد</button></div>'+wCodeBox('الرمز');
  if(w.role==='teacher'){
   h+='<h3>برامج طلابي</h3><div class="card"><input type="text" id="wstu" placeholder="اسم الطالب" value="'+escL(wSelStu)+'"><button class="btn pri" data-w="newstu">إنشاء برنامج لطالب</button></div>';
@@ -318,6 +318,7 @@ function wFormSync(){if(!wF)return;document.querySelectorAll('[data-wf]').forEac
 
 /* ===== معالج البرنامج الذاتي واستلام برنامج ===== */
 let wz=null,wRcv=null;
+const WEST={'p':null,'n:0':[12,'ركعة'],'n:1':[2,'ركعة'],'n:2':[1,'ركعة'],'n:3':[2,'ركعة'],'n:4':[2,'ركعة'],'n:5':[2,'ركعة'],'n:6':[1,'يوم'],'n:7':[1,'يوم'],'n:8':[1,'عمل'],'a:sabah':[1,'مرة'],'a:masaa':[1,'مرة'],'a:nawm':[1,'مرة'],'a:istiqaz':[1,'مرة'],'a:free':[100,'مرة'],'q:0':[2,'صفحات'],'q:1':[3,'آيات'],'q:2':[5,'آيات'],'q:3':[3,'مرات'],'q:4':[1,'آية'],'q:5':[3,'آيات'],'q:6':[1,'حكم'],'i:1':[1,'تدريب']};
 function wzItems(){const L=[];WPRAY.forEach(x=>L.push({k:'p:'+x[0],g:'الفرائض (متابعة كل صلاة منفصلة)',n:0,t:{kind:'farida',title:'صلاة '+x[1],prayer:x[0]}}));
  WNAF.forEach((x,i)=>L.push({k:'n:'+i,g:'النوافل (ليست فرائض)',t:{kind:'nafila',title:x[0],lesson:x[1]}}));
  (window.ADHKAR_SECTIONS||[]).forEach(sc=>L.push({k:'a:'+sc.id,g:'الأذكار (بمصادرها في المكتبة)',t:{kind:'dhikr',title:sc.title,note:'الأذكار بمصادرها في مكتبة الأذكار. العدد التدريبي منفصل عن العدد الوارد في المصدر.'}}));
@@ -327,17 +328,17 @@ function wzItems(){const L=[];WPRAY.forEach(x=>L.push({k:'p:'+x[0],g:'الفرا
  L.push({k:'r:0',g:'محاسبة النفس',n:0,r:1,t:null});return L}
 function wzSync(){if(!wz)return;const nm=document.getElementById('wz-name');if(nm)wz.name=nm.value;document.querySelectorAll('[data-wz]').forEach(el=>{const a=el.dataset.wz.split(':'),k=a.slice(1).join(':');wz.v[k]=wz.v[k]||{};wz.v[k][a[0]]=el.value})}
 function vWirdWizard(){if(!wz)wz={name:'',sel:{},v:{}};const items=wzItems();let h=wBack('wird','رجوع')+'<h2 style="margin-top:0">برنامج ذاتي جديد</h2>'+wMsgBox();
- h+='<div class="card"><p class="mut">اختر ما تريد متابعته. لا يضع التطبيق أي عدد من عنده: اكتب العدد أو الوقت لكل ورد بنفسك، أو اتركه فارغاً بلا عدد. الفرض غير النافلة، والنافلة ليست إلزامية.</p><input type="text" id="wz-name" placeholder="اسم البرنامج (اختياري)" value="'+escL(wz.name)+'"><div class="row"><button class="btn" data-w="wzall">اختيار الكل</button><button class="btn" data-w="wznone">مسح الاختيار</button></div></div>';
+ h+='<div class="card"><p class="mut">اختر ما تريد متابعته. الأعداد المكتوبة تقديرات تدريبية مبدئية قابلة للتعديل أو الحذف، وليست أعداداً شرعية. الفرض غير النافلة، والنافلة ليست إلزامية.</p><input type="text" id="wz-name" placeholder="اسم البرنامج (اختياري)" value="'+escL(wz.name)+'"><div class="row"><button class="btn" data-w="wzall">اختيار الكل</button><button class="btn" data-w="wznone">مسح الاختيار</button></div></div>';
  let g='';items.forEach(it=>{if(it.g!==g){g=it.g;h+='<h3>'+esc(g)+'</h3>'}const on=!!wz.sel[it.k],v=wz.v[it.k]||{};
   h+='<div class="card"><button class="chip'+(on?' on':'')+'" data-w="wz:'+it.k+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(it.t?it.t.title:'محاسبة النفس اليومية (أسئلة اختيارية)')+'</button>';
-  if(on){if(it.n!==0)h+='<div class="mut" style="margin-top:6px">العدد أو المقدار (اختياري، تحدده أنت)</div><input type="number" inputmode="numeric" min="1" max="99999" data-wz="t:'+it.k+'" value="'+escL(v.t||'')+'" style="max-width:150px" aria-label="العدد">';
+  if(on){if(it.n!==0)h+='<div class="mut" style="margin-top:6px">تقدير تدريبي مبدئي قابل للتعديل (ليس عدداً شرعياً، غيّره أو امسحه)</div><input type="number" inputmode="numeric" min="1" max="99999" data-wz="t:'+it.k+'" value="'+escL(v.t!==undefined?v.t:(WEST[it.k]?WEST[it.k][0]:''))+'" style="max-width:150px" aria-label="العدد">';
    h+='<div class="mut" style="margin-top:6px">وقت التذكير (اختياري)</div><input type="time" dir="ltr" data-wz="m:'+it.k+'" value="'+escL(v.m||'')+'" aria-label="الوقت">'}
   h+='</div>'});
  h+='<div class="row"><button class="btn pri" data-w="wzcreate">إنشاء البرنامج</button><button class="btn" data-go="wird">إلغاء</button></div>';return h}
 function wzCreate(){wzSync();const w=wW(),items=wzItems().filter(i=>wz.sel[i.k]);if(!items.length){wMsg='اختر ورداً واحداً على الأقل.';render();return}
  const np=WC.newProg({name:(wz.name||'').trim().slice(0,60)||'برنامجي'+(w.programs.length?' '+AR(w.programs.length+1):''),source:'self'});let n=0;const k=wToday();
  items.forEach(it=>{const v=wz.v[it.k]||{},tm=/^\d{2}:\d{2}$/.test(v.m||'')?v.m:'';if(it.r){if(tm){w.set.times.reckon=tm;w.set.on=true}return}
-  const t=Object.assign({by:'self'},it.t);const tg=parseInt(v.t,10);if(it.n!==0&&tg>=1&&tg<=99999)t.target=tg;if(tm)t.time=tm;WC.addTask(np,k,t,'برنامج ذاتي');n++});
+  const t=Object.assign({by:'self'},it.t);const E=WEST[it.k],raw=v.t!==undefined?v.t:(E?E[0]:''),tg=parseInt(raw,10);if(it.n!==0&&tg>=1&&tg<=99999){t.target=tg;if(E){t.unit=E[1];if(E[0]===tg)t.est=1}}if(it.k==='i:0'){t.minutes=20;t.est=1}if(tm)t.time=tm;WC.addTask(np,k,t,'برنامج ذاتي');n++});
  w.programs.push(np);w.active=np.id;WC.logChange(w,np.id,'أنت','أنشأ برنامجاً ذاتياً من '+AR(n)+' ورداً');save();wSync();wz=null;wMsg='أُنشئ برنامجك وظهر في محاسبة اليوم.';go('wird')}
 function vWirdReceive(){let h=wBack('wird','رجوع')+'<h2 style="margin-top:0">استلام برنامج من الأستاذ</h2>'+wMsgBox();
  if(!wRcv){return h+'<div class="card"><p class="mut">الصق رمز البرنامج الذي أرسله لك أستاذك، ثم اعرض تفاصيله قبل القبول.</p><textarea id="wrcv" dir="ltr" placeholder="WIRD1..."></textarea><button class="btn pri" data-w="rcvview">عرض التفاصيل</button></div>'}
