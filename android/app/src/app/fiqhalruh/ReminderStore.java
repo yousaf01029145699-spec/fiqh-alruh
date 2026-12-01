@@ -31,6 +31,9 @@ public final class ReminderStore {
         r.put("label", reminder.optString("label", ""));
         r.put("speak", reminder.optBoolean("speak", true));
         r.put("enabled", reminder.optBoolean("enabled", true));
+        if (reminder.has("days")) r.put("days", reminder.optInt("days", 127));
+        if (reminder.has("hide")) r.put("hide", reminder.optBoolean("hide", false));
+        if (reminder.has("snd")) r.put("snd", reminder.optInt("snd", 0));
         prefs(c).edit().putString(id, r.toString()).apply();
     }
 

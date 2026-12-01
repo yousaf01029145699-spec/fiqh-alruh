@@ -69,7 +69,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (nm.getNotificationChannel(id) != null) return;
         NotificationChannel ch = new NotificationChannel(id, name, imp);
         ch.setDescription(desc);
-        ch.enableVibration(true);
+        ch.enableVibration(imp != NotificationManager.IMPORTANCE_LOW);
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         ch.setSound(sound,
                 new AudioAttributes.Builder()
@@ -88,6 +88,9 @@ public class ReminderReceiver extends BroadcastReceiver {
             for (int i = 0; i < SECS.length; i++)
                 makeChannel(nm, "adhkar_" + SECS[i] + "_v3", SEC_NAMES[i], "تنبيه " + SEC_NAMES[i] + " بمقطعك الصوتي", NotificationManager.IMPORTANCE_HIGH, clipFor(c, SECS[i]));
             makeChannel(nm, REVIEW_CHANNEL, "تذكير المراجعة", "تذكير يومي بمراجعة الدروس", NotificationManager.IMPORTANCE_HIGH);
+            makeChannel(nm, WIRD_CH0, "ورد المحاسبة", "تنبيهات الورد والدروس والمحاسبة", NotificationManager.IMPORTANCE_HIGH);
+            makeChannel(nm, WIRD_CH1, "ورد المحاسبة (اهتزاز)", "تنبيهات الورد باهتزاز بلا صوت", NotificationManager.IMPORTANCE_DEFAULT, null);
+            makeChannel(nm, WIRD_CH2, "ورد المحاسبة (صامت)", "تنبيهات الورد بلا صوت ولا اهتزاز", NotificationManager.IMPORTANCE_LOW, null);
         }
     }
 
@@ -99,7 +102,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         sb.append(nm.areNotificationsEnabled() ? "الإشعارات: مسموحة" : "الإشعارات: مغلقة للتطبيق");
         if (Build.VERSION.SDK_INT >= 26) {
             ensureChannel(c);
-            for (String id : new String[]{"adhkar_sabah_v3", "adhkar_masaa_v3", "adhkar_nawm_v3", "adhkar_istiqaz_v3", CHANNEL_ID, REVIEW_CHANNEL}) {
+            for (String id : new String[]{"adhkar_sabah_v3", "adhkar_masaa_v3", "adhkar_nawm_v3", "adhkar_istiqaz_v3", CHANNEL_ID, REVIEW_CHANNEL, WIRD_CH0, WIRD_CH1, WIRD_CH2}) {
                 NotificationChannel ch = nm.getNotificationChannel(id);
                 if (ch == null) continue;
                 sb.append("\n").append(ch.getName()).append(": ")
@@ -192,6 +195,45 @@ public class ReminderReceiver extends BroadcastReceiver {
         return true;
     }
 
+    static final String WIRD_CH0 = "wird_snd_v1", WIRD_CH1 = "wird_vib_v1", WIRD_CH2 = "wird_mute_v1";
+
+    /** Wird reminder: respects the chosen weekdays, lock-screen privacy and sound mode. No service, no speech. */
+    private void onWird(Context c, String id) {
+        try {
+            JSONObject r = ReminderStore.get(c, id);
+            if (r == null) return;
+            int days = r.optInt("days", 127);
+            int dow = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1; // 0 = Sunday
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            if ((days & (1 << dow)) != 0 && nm != null && nm.areNotificationsEnabled()) {
+                ensureChannel(c);
+                int snd = r.optInt("snd", 0);
+                String ch = snd == 2 ? WIRD_CH2 : snd == 1 ? WIRD_CH1 : WIRD_CH0;
+                boolean hide = r.optBoolean("hide", false);
+                String label = r.optString("label", "الورد");
+                Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, ch) : new Notification.Builder(c);
+                nb.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                  .setContentTitle("فِقْهُ الرُّوح")
+                  .setContentText(hide ? "تذكير من فقه الروح" : label)
+                  .setContentIntent(openIntent(c, id))
+                  .setAutoCancel(true)
+                  .setCategory(Notification.CATEGORY_REMINDER)
+                  .setVisibility(hide ? Notification.VISIBILITY_PRIVATE : Notification.VISIBILITY_PUBLIC);
+                if (hide) {
+                    Notification.Builder pub = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, ch) : new Notification.Builder(c);
+                    pub.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("فِقْهُ الرُّوح").setContentText("تذكير");
+                    nb.setPublicVersion(pub.build());
+                }
+                if (Build.VERSION.SDK_INT < 26) {
+                    nb.setPriority(snd == 2 ? Notification.PRIORITY_LOW : Notification.PRIORITY_HIGH);
+                    nb.setDefaults(snd == 0 ? (Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE) : snd == 1 ? Notification.DEFAULT_VIBRATE : 0);
+                }
+                nm.notify(id.hashCode(), nb.build());
+            }
+        } catch (JSONException ignored) {}
+        ReminderScheduler.schedule(c, id); // tomorrow's occurrence
+    }
+
     public static final String REVIEW_ID = "review";
     public static final String REVIEW_CHANNEL = "review_reminders_v2";
 
@@ -223,6 +265,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (id == null) return;
         final Context c = context.getApplicationContext();
         if (REVIEW_ID.equals(id)) { onReview(c, id); return; }
+        if (id.startsWith("w:")) { onWird(c, id); return; }
 
         // No usable stop control: skip this occurrence entirely (no tone, no
         // speech, nothing invisible) and still schedule tomorrow's, in case

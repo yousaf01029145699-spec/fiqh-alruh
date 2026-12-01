@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean available() { return true; }
         @JavascriptInterface public void share(String text) {
             if (text == null) return;
-            final String t = text.length() > 6000 ? text.substring(0, 6000) : text;
+            final String t = text.length() > 40000 ? text.substring(0, 40000) : text;
             runOnUiThread(new Runnable() { public void run() {
                 try {
                     Intent i = new Intent(Intent.ACTION_SEND);
@@ -74,6 +74,38 @@ public class MainActivity extends Activity {
             } catch (JSONException e) {
                 return "disabled";
             }
+        }
+
+
+        /** Wird (accountability) reminder: days bitmask (bit0=Sunday), lock-screen privacy, sound mode 0 default 1 vibrate 2 silent. */
+        @JavascriptInterface public String scheduleW(String id, int hour, int minute, String label, int days, boolean hide, int snd) {
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || id == null || id.length() > 64 || !id.startsWith("w:")) return "disabled";
+            try {
+                JSONObject r = new JSONObject();
+                r.put("hour", hour);
+                r.put("minute", minute);
+                r.put("label", label);
+                r.put("speak", false);
+                r.put("enabled", true);
+                r.put("days", days);
+                r.put("hide", hide);
+                r.put("snd", snd);
+                ReminderStore.put(MainActivity.this, id, r);
+                return ReminderScheduler.schedule(MainActivity.this, id);
+            } catch (JSONException e) {
+                return "disabled";
+            }
+        }
+
+        /** Ids of stored wird reminders, as a JSON array, so the page can clear them before re-syncing. */
+        @JavascriptInterface public String listW() {
+            try {
+                org.json.JSONArray a = new org.json.JSONArray();
+                JSONObject all = ReminderStore.all(MainActivity.this);
+                java.util.Iterator<String> it = all.keys();
+                while (it.hasNext()) { String k = it.next(); if (k.startsWith("w:")) a.put(k); }
+                return a.toString();
+            } catch (JSONException e) { return "[]"; }
         }
 
         @JavascriptInterface public void cancel(String id) {
