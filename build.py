@@ -1,5 +1,5 @@
 import re
-import os;os.chdir(os.path.dirname(os.path.abspath(__file__)));os.makedirs('output',exist_ok=True);fonts=open('fonts.css').read();css=open('style.css').read();import glob;data=''.join(open(f,encoding='utf-8',newline='').read() for f in sorted(glob.glob('data/*.js')));open('data.js','w',encoding='utf-8',newline='').write(data);data=data+open('adhkar_data.js').read()+open('calc_engine.js').read().replace("if(typeof module!=='undefined')module.exports={faraidCalc,faraidEstate,frStr,F};",'')+open('wird_core.js',encoding='utf-8').read();app=open('app.js').read().replace('/*WIRD_UI*/',open('wird_ui.js',encoding='utf-8').read())
+import os;os.chdir(os.path.dirname(os.path.abspath(__file__)));os.makedirs('output',exist_ok=True);fonts=open('fonts.css').read();css=open('style.css').read();import glob;data=''.join(open(f,encoding='utf-8',newline='').read() for f in sorted(glob.glob('data/*.js')));open('data.js','w',encoding='utf-8',newline='').write(data);data=data+open('adhkar_data.js').read()+open('calc_engine.js').read().replace("if(typeof module!=='undefined')module.exports={faraidCalc,faraidEstate,frStr,F};",'');app=open('app.js').read()
 
 import json,sys
 _ids=set(re.findall(r'"id":\s*"([a-z0-9_]+)"',data))
