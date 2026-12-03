@@ -303,6 +303,19 @@ body.th-glass .adlist,body.th-glass .adcard{background:linear-gradient(160deg,rg
 .wav{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#e9e4d6;color:#1d3d30;font-weight:700}
 .wst{border:1px solid rgba(128,128,128,.4);background:none;color:inherit;border-radius:10px;font:inherit;font-size:.7rem;padding:2px 8px;cursor:pointer;margin-top:3px}.wst.on{background:#1d6b4f;color:#fff;border-color:#1d6b4f}
 .wchk{border-color:#1d6b4f}.wchk.on{background:#1d6b4f;color:#fff}.wyn .wrow-h b{flex:1}
+
+.lt{margin-bottom:12px}
+.ltday{border-radius:20px;padding:14px;margin-bottom:12px;border:1px solid var(--bd);background:var(--card)}
+.ltday .lthd{display:flex;align-items:center;gap:8px}.ltday h3{margin:8px 0 4px}.ltday .btn{margin-top:8px}
+.ltrow{display:flex;gap:10px;overflow-x:auto;padding:10px 6px;margin-bottom:12px;border-radius:30px;border:1px solid var(--bd);background:var(--card);-webkit-overflow-scrolling:touch}
+.ltrow button{flex:0 0 auto;width:78px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--tx);font-size:.75rem;text-align:center;padding:0}
+.ltrow button i{display:flex;width:52px;height:52px;border-radius:50%;align-items:center;justify-content:center;border:1px solid var(--bd);background:var(--soft);color:var(--ic,var(--pri))}
+.ltrow button i svg{width:26px;height:26px}.ltrow button.on i{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ltprog{border-radius:18px;padding:14px;margin-bottom:10px;border:1px solid var(--bd);background:var(--card)}
+.ltprog .btn{margin-top:8px}
+.ltrow{scrollbar-width:none}.ltrow::-webkit-scrollbar{display:none}
+.rdm{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid var(--bd);color:var(--mut);margin-left:4px;vertical-align:middle}
+.rdm.on{color:var(--ok);border-color:var(--ok)}
 </style></head><body><div id="app"><header><div class="top"><h1>فِقْهُ الرُّوح<small>فقه العبادات بروحٍ هادئة</small></h1><button class="ib" id="darkbtn" aria-label="الوضع الليلي"></button><button class="ib setb" id="setbtn" aria-label="الإعدادات"></button></div><div class="search"><input id="q" type="search" placeholder="ابحث في الأحكام والمعاني والمواقف" aria-label="بحث"></div></header><main id="view"></main></div><nav id="navbar" aria-label="التنقل"></nav><script>const DISCLAIMER = "محتوى تعليمي موثّق بالمصادر، وليس فتوى شخصية. يُرجع لأهل العلم في النوازل.";
 const SCHOOLS = {
  "hanafi": {
@@ -68439,13 +68452,23 @@ h+='<details class="card"><summary><b>مفتاح المصطلحات</b> (فرض�
 const disc=()=>'<p class="disc">'+DISCLAIMER+'</p>';
 const tabName=t=>({fiqh:'الحكم الفقهي',meaning:'المعنى والروح',steps:'دليل الأداء',khilaf:'الخلاف',quiz:'الاختبار'}[t]||t);
 function vGloss(){return '<button class="back" data-go="home">‹ الرئيسية</button><h2 style="margin-top:0">مفتاح المصطلحات</h2>'+glossCard(1)}
+function layoutTop(active,noAll){
+ const vis=WORSHIPS.filter(visW);
+ const day=Math.floor(Date.now()/864e5)%SITUATIONS.length,st=SITUATIONS[day];
+ let h='<div class="lt"><div class="ltday"><div class="lthd"><i class="hmi">'+ico('help')+'</i><b>موقف اليوم</b></div><h3>'+esc(st.q)+'</h3><div class="mut">'+esc(st.cat)+'</div><button class="btn pri" data-open="sit.'+st.id+'">افتح ‹</button></div>';
+ h+='<div class="hmsec"><b>أقسام العبادات</b>'+(noAll?'':'<button data-go="worship">عرض الكل</button>')+'</div><div class="ltrow">'+vis.map(w=>'<button class="'+(w.id===active?'on':'')+'" data-go="worship/'+w.id+'"><i>'+ico(w.icon)+'</i><span>'+esc(w.title)+'</span></button>').join('')+'</div>';
+ const lastW=S.last&&WORSHIPS.find(w=>w.status==='ready'&&w.lessons.some(l=>l.id===S.last.lesson));
+ let pr=vis.filter(w=>w.status==='ready'&&w.lessons.some(l=>lessonPct(l)>0)).map(w=>{const ls=w.lessons,op=ls.filter(l=>lessonPct(l)>0).length,pc=Math.round(ls.reduce((n,l)=>n+lessonPct(l),0)/ls.length);const t=(lastW===w&&S.last.lesson)||(ls.find(l=>lessonPct(l)>0&&lessonPct(l)<100)||ls[0]).id;return{w,op,tot:ls.length,pc,t}});
+ pr.sort((a,b)=>(b.w===lastW)-(a.w===lastW));pr=pr.slice(0,2);
+ if(pr.length){h+='<div class="hmsec"><b>أكمل درسك</b></div>'+pr.map(p=>'<div class="ltprog"><b>'+esc(p.w.title)+'</b><div class="mut">فتحت '+AR(p.op)+' من '+AR(p.tot)+' دروس • '+AR(p.pc)+'٪</div><div class="bar"><i style="width:'+p.pc+'%"></i></div><button class="btn" data-go="lesson/'+p.t+'">متابعة ‹</button></div>').join('')}
+ return h+'</div>'}
 function vWorship(){
  if(R.a){const w=WORSHIPS.find(x=>x.id===R.a);if(!w)return'<p>غير موجود</p>';
-  let h='<button class="back" data-go="worship">‹ العبادات</button><h2 style="margin-top:0">'+esc(w.title)+'</h2>';
-  if(w.status==='ready')h+=w.lessons.map(l=>'<button class="card" style="width:100%;text-align:right" data-go="lesson/'+l.id+'"><h3>'+esc(l.title)+'</h3><div class="mut">'+esc(l.hukm)+'</div><div class="bar"><i style="width:'+lessonPct(l)+'%"></i></div><div class="ev">التقدم: '+AR(lessonPct(l))+'٪ (خطوات الأداء والاختبار)</div></button>').join('');
+  let h='<button class="back" data-go="worship">‹ العبادات</button><h2 style="margin-top:0">'+esc(w.title)+'</h2>'+layoutTop(w.id);
+  if(w.status==='ready')h+=w.lessons.map(l=>'<button class="card" style="width:100%;text-align:right" data-go="lesson/'+l.id+'"><h3><span class="rdm '+(P(l.id).opened?'on':'')+'">'+(P(l.id).opened?'✓ مقروء':'○ لم يُقرأ')+'</span> '+esc(l.title)+'</h3><div class="mut">'+esc(l.hukm)+'</div><div class="bar"><i style="width:'+lessonPct(l)+'%"></i></div><div class="ev">التقدم: '+AR(lessonPct(l))+'٪ (خطوات الأداء والاختبار)</div></button>').join('');
   else{const o=w.overview;h+='<div class="banner">هذه نظرة عامة مختصرة. الدرس التفصيلي بالأركان والخلاف والاختبار لم يُكتب بعد.</div><div class="card"><h3>التعريف</h3><p>'+esc(o.definition)+'</p></div><div class="card"><h3>أهم ما يُعرف الآن</h3>'+o.points.map(p=>'<p>• '+esc(p)+'</p>').join('')+'</div>'+o.evidence.map(e=>evCard(e)).join('')+(o.sources?'<div class="card mut">المصادر: '+esc(o.sources)+'</div>':'')+'<div class="card mut">'+esc(o.next)+'</div>'}
   return h}
- return '<h2 style="margin-top:0">العبادات</h2><button class="card" style="width:100%;text-align:right" data-go="gloss"><span class="tag gold">مفتاح المصطلحات</span><h3>معنى الفرض والمندوب والمباح والمكروه والحرام</h3><div class="mut">افتحها مباشرة بضغطة واحدة</div></button>'+WORSHIPS.filter(visW).map(w=>'<button class="card" style="width:100%;text-align:right;display:flex;gap:12px;align-items:center" data-go="worship/'+w.id+'"><div class="ico" style="color:var(--pri)">'+ico(w.icon)+'</div><div><h3>'+esc(w.title)+'</h3><div class="mut">'+esc(w.blurb)+'</div></div></button>').join('')}
+ return '<h2 style="margin-top:0">العبادات</h2>'+layoutTop('',1)+'<button class="card" style="width:100%;text-align:right" data-go="gloss"><span class="tag gold">مفتاح المصطلحات</span><h3>معنى الفرض والمندوب والمباح والمكروه والحرام</h3><div class="mut">افتحها مباشرة بضغطة واحدة</div></button>'+WORSHIPS.filter(visW).map(w=>'<button class="card" style="width:100%;text-align:right;display:flex;gap:12px;align-items:center" data-go="worship/'+w.id+'"><div class="ico" style="color:var(--pri)">'+ico(w.icon)+'</div><div><h3>'+esc(w.title)+'</h3><div class="mut">'+esc(w.blurb)+'</div></div></button>').join('')}
 function evCard(e){return '<div class="card"><div class="q">'+(e.type==='quran'?'﴿ ':'')+esc(e.text)+(e.type==='quran'?' ﴾':'')+'<small>'+(e.type==='quran'?'آية':'حديث')+' | '+esc(e.ref)+(e.exact===false?' | نقل بالمعنى':'')+'</small></div>'+(e.sharh?'<p class="sharh"><b>شرح الحديث</b> <span class="tag">'+esc(e.sharhSrc)+'</span><br>'+esc(e.sharh)+'</p>':'')+'</div>'}
 function vLesson(){
  const l=lesson(R.a);if(!l)return'<p>غير موجود</p>';
@@ -68536,9 +68559,9 @@ function vSit(){
  const cats=['الكل'].concat([...new Set(SITUATIONS.map(s=>s.cat))]);
  const toks=norm(sitQ).split(/\s+/).filter(Boolean);
  const list=SITUATIONS.filter(s=>(sitCat==='الكل'||s.cat===sitCat)&&(!toks.length||toks.every(t=>norm(s.q+' '+s.a).includes(t))));
- let h='<h2 style="margin-top:0">مواقف وأحكام سريعة</h2><div class="banner">إجابات موجزة للمواقف الشائعة، مع ذكر الخلاف حيث يوجد. ليست بديلاً عن سؤال أهل العلم في حالتك.</div><input type="search" id="sitq" placeholder="ابحث في المواقف" value="'+esc(sitQ)+'" style="width:100%;height:46px;border-radius:12px;border:1px solid var(--bd);padding:0 12px;background:var(--card);color:var(--tx)"><div class="chips" style="margin:8px 0">'+cats.map(c=>'<button class="chip '+(c===sitCat?'on':'')+'" data-cat="'+c+'">'+c+'</button>').join('')+'</div>';
+ let h='<h2 style="margin-top:0">مواقف وأحكام سريعة</h2>'+layoutTop('')+'<div class="banner">إجابات موجزة للمواقف الشائعة، مع ذكر الخلاف حيث يوجد. ليست بديلاً عن سؤال أهل العلم في حالتك.</div><input type="search" id="sitq" placeholder="ابحث في المواقف" value="'+esc(sitQ)+'" style="width:100%;height:46px;border-radius:12px;border:1px solid var(--bd);padding:0 12px;background:var(--card);color:var(--tx)"><div class="chips" style="margin:8px 0">'+cats.map(c=>'<button class="chip '+(c===sitCat?'on':'')+'" data-cat="'+c+'">'+c+'</button>').join('')+'</div>';
  if(!list.length)h+='<div class="card mut">لا توجد مواقف مطابقة. <button class="btn" data-catreset="1">مسح التصفية</button></div>';
- h+=list.map(s=>'<details id="d-'+s.id+'"><summary>'+esc(s.q)+'</summary><div class="has-acts" style="position:relative;padding-left:90px;padding-bottom:10px">'+cardActs('sit.'+s.id)+'<p><b>'+esc(s.a)+'</b></p><p class="mut">'+esc(s.d)+'</p><div class="ev">'+lk(s.ref)+'</div></div></details>').join('');
+ h+=list.map(s=>'<details id="d-'+s.id+'"><summary><span class="rdm '+((S.sr||{})[s.id]?'on':'')+'">'+((S.sr||{})[s.id]?'✓ مقروءة':'○ لم تُقرأ')+'</span> '+esc(s.q)+'</summary><div class="has-acts" style="position:relative;padding-left:90px;padding-bottom:10px">'+cardActs('sit.'+s.id)+'<p><b>'+esc(s.a)+'</b></p><p class="mut">'+esc(s.d)+'</p><div class="ev">'+lk(s.ref)+'</div></div></details>').join('');
  return h}
 function vMine(){
  let h='<h2 style="margin-top:0">محفوظاتي</h2><div class="seg" style="margin-top:0"><span class="pill" style="right:'+(mineTab==='notes'?'50%':'4px')+'"></span><button data-mt="bm" class="'+(mineTab==='bm'?'on':'')+'">المحفوظات ('+AR(S.bm.length)+')</button><button data-mt="notes" class="'+(mineTab==='notes'?'on':'')+'">ملاحظاتي ('+AR(S.notes.length)+')</button></div>';
@@ -69557,6 +69580,7 @@ document.addEventListener('pointerdown',ev=>{const t=ev.target&&ev.target.closes
 window.__tink=tink;
 /* opening splash */
 (function(){try{const d=document.createElement('div');d.id='splash';d.setAttribute('role','button');d.setAttribute('aria-label','متابعة');d.innerHTML='<div class="sp-in"><div class="sp-orn">&#10022;</div><p class="sp-t">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ<br>فِي الْأَوَّلِينَ<br>وَفِي الْآخِرِينَ<br>وَفِي الْمَلَأِ الْأَعْلَى<br>إِلَى يَوْمِ الدِّينِ</p><div class="sp-orn">&#10022;</div></div>';document.body.appendChild(d);let gone=false;const go=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>d.remove(),600)};d.addEventListener('click',go);setTimeout(go,3800)}catch(e){}})();
+document.addEventListener('toggle',function(e){const d=e.target;if(!d||d.tagName!=='DETAILS'||!d.open||!/^d-/.test(d.id||''))return;const id=d.id.slice(2);S.sr=S.sr||{};if(S.sr[id])return;S.sr[id]=1;save();const m=d.querySelector('summary .rdm');if(m){m.classList.add('on');m.textContent='✓ مقروءة'}},true);
 init();
 })();
 </script></body></html>
