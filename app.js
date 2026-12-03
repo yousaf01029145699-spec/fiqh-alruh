@@ -167,7 +167,7 @@ function vLesson(){
  let h='<button class="back" data-go="worship/'+l._w.id+'">‹ '+esc(l._w.title)+'</button><h2 style="margin:0">'+esc(l.title)+'</h2>';
  h+='<div class="schchip"><button class="chip '+(S.school!=='none'?'on':'')+'" data-go="'+(l.khilaf.length?'lesson/'+l.id+'/khilaf':'settings')+'">مذهبك: '+(S.school!=='none'?SCHOOLS[S.school].name:'غير محدد')+'</button></div>';
  h+='<div class="seg" role="tablist"><span class="pill" style="right:'+(tab==='meaning'?'50%':'4px')+'"></span>'+tabs.map(t=>'<button role="tab" data-lens="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
- h+='<div class="sub">'+[['steps','دليل الأداء'],['khilaf','الخلاف بين المذاهب'],['quiz','اختبار قصير']].filter(t=>t[0]!=='khilaf'||l.khilaf.length).map(t=>'<button class="chip" data-go="lesson/'+l.id+'/'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="sub">'+[['steps','دليل الأداء'],['khilaf','الخلاف بين المذاهب'],['quiz','اختبار قصير']].filter(t=>(t[0]!=='khilaf'||l.khilaf.length)&&(t[0]!=='steps'||l.steps.length)).map(t=>'<button class="chip" data-go="lesson/'+l.id+'/'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
  const bk='<button class="back" data-go="lesson/'+l.id+'">‹ '+esc(l.title)+'</button>';
  if(R.b==='steps')return bk+vSteps(l);
  if(R.b==='khilaf')return bk+vKhilaf(l);
@@ -225,6 +225,7 @@ function vKhilaf(l){
  h+='<div class="card mut">مصدر كل مسألة مذكور تحتها. أكثر الخلايا منقول من الموسوعة الفقهية الكويتية كما هي، وبعض الخلايا رُوجعت فرادى من صفحات كتب المذاهب المطبوعة مقروءة من مصورات منشورة، والمراجعة من المصادر مستمرة ولم تكتمل.</div>';
  return h}
 function vSteps(l){
+ if(!l.steps.length)return '<p class="mut">هذا الدرس حكم فقهي مجرد، وليس له دليل أداء خطوة بخطوة.</p>';
  const p=P(l.id);if(stepIdx>=l.steps.length)stepIdx=0;const s=l.steps[stepIdx];const done=!!p.steps[s.n];
  S.last={lesson:l.id,tab:'steps',step:stepIdx};save();
  let h='<h2>دليل الأداء خطوة بخطوة</h2><div class="mut">أكملت '+AR(Object.keys(p.steps).filter(k=>p.steps[k]).length)+' من '+AR(l.steps.length)+' خطوة</div>';
